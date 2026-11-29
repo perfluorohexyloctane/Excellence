@@ -31,7 +31,7 @@
     <section id="resumeSessionCard" class="card" style="display: none;">
         <h1 class="page-title">Unfinished Hunt Found</h1>
         <p class="page-subtitle">
-            Welcome back, <strong id="resumePlayerName"></strong>! You have an active session for
+            Welcome back, <strong id="resumePlayerName"></strong> You have an active session for
             <strong id="resumeHuntName">this treasure hunt</strong>.
         </p>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -75,6 +75,8 @@
         <div class="question-meta">
             <span id="questionTypeBadge" class="badge badge-active">TEXT</span>
             <span id="questionPointsBadge" class="badge">Points: --</span>
+            <span id="locationReqBadge" class="badge badge-prize" style="display: none;">Location Required</span>
+            <span id="gpsStatusBadge" class="badge">GPS Ready</span>
         </div>
         <div id="q" class="question-text">Loading question...</div>
         <div id="questionLinks" class="question-link-box" style="display: none;"></div>
@@ -87,6 +89,7 @@
         </form>
 
         <div class="action-row">
+            <button type="button" id="qrScanBtn" class="btn btn-secondary" onclick="openQrModal()">Scan QR</button>
             <button type="button" id="skipBtn" class="btn btn-secondary" style="display: none;" onclick="skipCurrentQuestion()">Skip Question</button>
             <a href="leaderboard.html" class="btn btn-secondary">Leaderboard</a>
         </div>
@@ -95,7 +98,33 @@
     </section>
 </main>
 
+<!-- QR Scanner Modal -->
+<div id="qrModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2 id="qrModalTitle">QR Code Scanner</h2>
+            <button type="button" class="btn btn-secondary" onclick="closeQrModal()" aria-label="Close scanner">Close</button>
+        </div>
+        <video id="qrPreview" class="qr-video" playsinline></video>
+        <p id="qrStatusText" style="margin: 0 0 10px; font-size: 0.9rem; color: #475569;">Ready to scan...</p>
+        <div class="action-row">
+            <button type="button" id="switchCameraBtn" class="btn btn-secondary" style="display: none;" onclick="switchQrCamera()">Switch Camera</button>
+        </div>
+        <div id="qrResultBox" class="qr-result-box" style="display: none;">
+            <p style="margin: 0 0 8px; font-weight: 700;">Scanned Result:</p>
+            <p id="qrResultText" style="margin: 0 0 12px;"></p>
+            <div class="action-row">
+                <button type="button" class="btn btn-primary" onclick="insertQrResultAsAnswer()">Insert as Answer</button>
+                <a id="qrOpenUrlBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">Open URL</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/lib/instascan.min.js"></script>
 <script src="js/cookies.js"></script>
+<script src="js/geolocation.js"></script>
+<script src="js/qrScanner.js"></script>
 <script src="js/apiFetcher.js"></script>
 </body>
 </html>

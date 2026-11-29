@@ -295,6 +295,11 @@ function fetchQuestion() {
                     }
                 }
 
+                const locBadge = document.getElementById("locationReqBadge");
+                if (locBadge) {
+                    locBadge.style.display = questionData.requiresLocation ? "inline-flex" : "none";
+                }
+
                 renderQuestionLinks(questionData.questionText);
                 renderDynamicInput(questionData.questionType);
                 fetchLiveScore();
@@ -312,7 +317,7 @@ function fetchQuestion() {
 }
 
 //Submits the user's typed answer to the /answer endpoint and handles feedback, progression to the next question, or redirection on hunt completion/timeout
-function submitUserAnswer() {
+async function submitUserAnswer() {
     const input = document.getElementById("userAnswer");
     const answer = input ? input.value.trim() : "";
 
@@ -320,6 +325,15 @@ function submitUserAnswer() {
     if (validationError) {
         setBanner("resultMessage", validationError, "error");
         return;
+    }
+
+    // Force-update player GPS location right before answering a location-sensitive question
+    if (currentQuestion && currentQuestion.requiresLocation && typeof updateServerLocation === "function") {
+        setBanner("resultMessage", "Syncing your GPS location before checking answer...", "info");
+        const locRes = await updateServerLocation(sessionID, `Q${(currentQuestion.currentQuestionIndex || 0) + 1} Answer`);
+        if (!locRes.ok) {
+            setBanner("resultMessage", `Warning: ${locRes.message} Submitting answer anyway...`, "info");
+        }
     }
 
     const answerURL = `${API_BASE}/answer?session=${encodeURIComponent(sessionID)}&answer=${encodeURIComponent(answer)}`;
@@ -442,6 +456,8 @@ function createNewSession(name) {
                 setCookie("sessionStartedAt", String(Date.now()), 7);
                 setCookie("huntMaxDuration", String(huntDurationParam), 7);
                 showView("answerContainer");
+                startHuntTimer();
+                if (typeof startPeriodicLocationUpdates === "function") startPeriodicLocationUpdates(sessionID);
                 fetchQuestion();
             } else {
                 // e.g. Duplicate player name or hunt not currently active
@@ -463,6 +479,7 @@ function resumeSavedSession() {
     setBanner("sessionBanner", `Resumed session for ${playerName}.`, "info");
     showView("answerContainer");
     startHuntTimer();
+    if (typeof startPeriodicLocationUpdates === "function") startPeriodicLocationUpdates(sessionID);
     fetchQuestion();
 }
 
