@@ -186,6 +186,7 @@ function startHuntTimer() {
         if (remaining <= 0) {
             clearInterval(timerIntervalId);
             setBanner("sessionBanner", "Time is up! Redirecting to the final leaderboard...", "error");
+            location.href="leaderboard.html";
         }
     };
     update();
