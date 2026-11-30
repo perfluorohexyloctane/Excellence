@@ -1,4 +1,6 @@
 /* Excellence Treasure Hunt - Shared Mobile-First Theme */
+
+/* Design tokens: colors, border radii, shadows, and base font stack */
 :root {
     --bg-page: #f4f7fb;
     --bg-card: #ffffff;
@@ -21,25 +23,28 @@
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* Include padding and border inside element width/height calculations */
 * {
     box-sizing: border-box;
 }
 
+/* Base document typography, background, and smooth font rendering */
 html, body {
     margin: 0;
     padding: 0;
-    font-family: var(--font-sans);
+    font-family: var(--font-sans), serif;
     background-color: var(--bg-page);
     color: var(--text-primary);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
 }
 
+/* Default link color */
 a {
     color: var(--accent-primary);
 }
 
-/* Top App Bar */
+/* Top App Bar: sticky navigation header across views */
 .topbar {
     background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
     color: #ffffff;
@@ -54,6 +59,7 @@ a {
     box-shadow: var(--shadow-sm);
 }
 
+/* Brand title/logo link on the left of the top bar */
 .topbar-brand {
     display: flex;
     align-items: center;
@@ -65,6 +71,7 @@ a {
     letter-spacing: 0.2px;
 }
 
+/* Navigation link container */
 .topbar-nav {
     display: flex;
     align-items: center;
@@ -72,6 +79,7 @@ a {
     flex-wrap: wrap;
 }
 
+/* Individual top navigation links */
 .topbar-nav a {
     color: #e0f2fe;
     text-decoration: none;
@@ -82,19 +90,21 @@ a {
     transition: background-color 0.15s ease;
 }
 
+/* Highlight hovered or active navigation links */
 .topbar-nav a:hover,
 .topbar-nav a.active {
     background-color: rgba(255, 255, 255, 0.16);
     color: #ffffff;
 }
 
-/* Main Container */
+/* Main centered content wrapper with bottom breathing room */
 .app-container {
     max-width: 720px;
     margin: 0 auto;
     padding: 20px 16px 64px;
 }
 
+/* Standard elevated content container */
 .card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -104,6 +114,7 @@ a {
     margin-bottom: 16px;
 }
 
+/* View heading and supporting description */
 .page-title {
     margin: 0 0 6px;
     font-size: 1.5rem;
@@ -116,7 +127,7 @@ a {
     font-size: 0.95rem;
 }
 
-/* Buttons */
+/* Buttons: base styles and variants */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -132,10 +143,12 @@ a {
     transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
+/* Subtle press feedback */
 .btn:active {
     transform: scale(0.98);
 }
 
+/* Primary call-to-action button */
 .btn-primary {
     background-color: var(--accent-primary);
     color: #ffffff;
@@ -145,6 +158,7 @@ a {
     background-color: var(--accent-primary-hover);
 }
 
+/* Secondary neutral button */
 .btn-secondary {
     background-color: var(--bg-surface);
     color: var(--text-primary);
@@ -155,11 +169,13 @@ a {
     background-color: #e2e8f0;
 }
 
+/* Destructive action button */
 .btn-danger {
     background-color: var(--accent-danger);
     color: #ffffff;
 }
 
+/* Full-width button modifier */
 .btn-block {
     width: 100%;
 }
@@ -176,13 +192,14 @@ a {
     margin-bottom: 12px;
 }
 
+/* Focus ring for keyboard and touch accessibility */
 .input-field:focus {
     outline: none;
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
 }
 
-/* Status Banner */
+/* Status Banner: hidden by default until .visible is toggled */
 .status-banner {
     padding: 12px 14px;
     border-radius: var(--radius-sm);
@@ -196,6 +213,7 @@ a {
     display: block;
 }
 
+/* Alert state color themes */
 .status-banner.error {
     background: #fef2f2;
     border: 1px solid #fecaca;
@@ -214,7 +232,7 @@ a {
     color: #1e40af;
 }
 
-/* Challenge List */
+/* Challenge List: vertical stack of selectable challenge links */
 .challenge-list {
     list-style: none;
     padding: 0;
@@ -236,12 +254,14 @@ a {
     transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
+/* Lift and highlight challenge item on hover */
 .challenge-list li a:hover {
     border-color: var(--accent-primary);
     transform: translateY(-1px);
     box-shadow: var(--shadow-md);
 }
 
+/* Small-screen adjustments for narrow mobile viewports */
 @media (max-width: 480px) {
     .topbar {
         padding: 12px 14px;
@@ -254,19 +274,20 @@ a {
     }
 }
 
-/* Search & Toolbar */
+/* Search & Toolbar: horizontal row combining search input and action controls */
 .toolbar {
     display: flex;
     gap: 10px;
     margin-bottom: 16px;
 }
 
+/* Remove bottom margin when input sits inside a flex toolbar */
 .toolbar .input-field {
     margin-bottom: 0;
     flex: 1;
 }
 
-/* Rich Hunt Card */
+/* Rich Hunt Card: clickable card summarizing a treasure hunt */
 .hunt-card-link {
     display: block;
     padding: 18px;
@@ -285,6 +306,7 @@ a {
     box-shadow: var(--shadow-md);
 }
 
+/* Hunt card title row */
 .hunt-card-header {
     display: flex;
     justify-content: space-between;
@@ -306,6 +328,7 @@ a {
     color: var(--text-secondary);
 }
 
+/* Metadata pills / badges on hunt cards and questions */
 .badge-row {
     display: flex;
     flex-wrap: wrap;
@@ -324,6 +347,7 @@ a {
     color: var(--text-secondary);
 }
 
+/* Badge semantic color variants */
 .badge-prize {
     background: #fef3c7;
     color: #92400e;
@@ -339,7 +363,7 @@ a {
     color: #075985;
 }
 
-/* Skeleton Loading (from Week 8a Design & Usability) */
+/* Skeleton Loading: placeholder shimmer while hunt cards load */
 .skeleton-card {
     height: 112px;
     border-radius: var(--radius-md);
@@ -348,11 +372,13 @@ a {
     animation: shimmer 1.3s infinite linear;
 }
 
+/* Horizontal sweep animation for skeleton loaders */
 @keyframes shimmer {
     0% { background-position: 200% 0; }
     100% { background-position: -200% 0; }
 }
 
+/* Fallback message when no items match */
 .empty-state {
     text-align: center;
     padding: 32px 16px;
@@ -367,6 +393,7 @@ a {
     margin-bottom: 12px;
 }
 
+/* Main prompt text; word-break guards against long URLs or tokens */
 .question-text {
     font-size: 1.15rem;
     font-weight: 600;
@@ -376,6 +403,7 @@ a {
     word-break: break-word;
 }
 
+/* Container for external reference links or clues attached to a question */
 .question-link-box {
     display: flex;
     flex-wrap: wrap;
@@ -383,6 +411,7 @@ a {
     margin-bottom: 16px;
 }
 
+/* 2-column grid for multiple-choice answer buttons */
 .mcq-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -390,6 +419,7 @@ a {
     margin-bottom: 14px;
 }
 
+/* Selectable answer choice button */
 .choice-btn {
     padding: 16px 14px;
     font-size: 1.1rem;
@@ -407,12 +437,14 @@ a {
     background: #e0f2fe;
 }
 
+/* Active selection state for a chosen answer */
 .choice-btn.selected {
     border-color: var(--accent-primary);
     background: var(--accent-primary);
     color: #ffffff;
 }
 
+/* Side-by-side True/False or boolean choice grid */
 .boolean-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -420,7 +452,7 @@ a {
     margin-bottom: 14px;
 }
 
-/* Live Session HUD */
+/* Live Session HUD: 3-column summary bar (e.g., score, progress, timer) */
 .hud-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -452,10 +484,12 @@ a {
     color: var(--text-primary);
 }
 
+/* Urgent countdown warning state */
 .hud-value.timer-low {
     color: var(--accent-danger);
 }
 
+/* Progress bar track and animated fill */
 .progress-track {
     width: 100%;
     height: 8px;
@@ -467,11 +501,12 @@ a {
 
 .progress-fill {
     height: 100%;
-    width: 0%;
+    width: 0;
     background: linear-gradient(90deg, #0284c7, #0ea5e9);
     transition: width 0.35s ease;
 }
 
+/* Horizontal group of action buttons below a question or panel */
 .action-row {
     display: flex;
     gap: 10px;
@@ -496,6 +531,7 @@ a {
     z-index: 200;
 }
 
+/* Scrollable modal dialog box */
 .modal-card {
     background: var(--bg-card);
     border-radius: var(--radius-md);
@@ -519,6 +555,7 @@ a {
     font-size: 1.2rem;
 }
 
+/* Live camera preview feed inside the QR scanner modal */
 .qr-video {
     width: 100%;
     border-radius: var(--radius-sm);
@@ -528,6 +565,7 @@ a {
     margin-bottom: 10px;
 }
 
+/* Output box showing scanned QR payload */
 .qr-result-box {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -536,3 +574,102 @@ a {
     margin-top: 10px;
     word-break: break-all;
 }
+
+/* Question History Items: color-coded left border indicates outcome */
+.history-item {
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--accent-primary);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: var(--bg-surface);
+}
+
+.history-item.outcome-correct {
+    border-left-color: var(--accent-success);
+}
+
+.history-item.outcome-wrong {
+    border-left-color: var(--accent-danger);
+}
+
+.history-item.outcome-skipped {
+    border-left-color: var(--accent-gold);
+}
+
+/* Top row of a history entry (title/status alignment) */
+.history-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Leaderboard Table & Podium */
+.leaderboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.94rem;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+    padding: 11px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.leaderboard-table th {
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Highlight the active player's row in the standings */
+.leaderboard-table tr.current-player-row {
+    background: #e0f2fe;
+    font-weight: 700;
+}
+
+/* Leaderboard cell containment against long strings & tall combining characters */
+.leaderboard-table td {
+    padding: 11px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 280px;
+}
+
+/* Prevent tall diacritics/Zalgo from bleeding across neighboring rows */
+.leaderboard-table tr {
+    position: relative;
+}
+
+/* Cap runaway vertical/wrapped spam */
+.leaderboard-table td.player-name-cell {
+    line-height: 1.45;
+    max-height: 5.8em;
+    overflow: clip;
+    text-overflow: ellipsis;
+}
+
+/* Rank badge pill */
+.rank-pill {
+    display: inline-block;
+    min-width: 28px;
+    text-align: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    background: var(--bg-surface);
+}
+
+/* Top-three medal colors */
+.rank-1 { background: #fef08a; color: #854d0e; }
+.rank-2 { background: #e2e8f0; color: #334155; }
+.rank-3 { background: #fed7aa; color: #9a3412; }

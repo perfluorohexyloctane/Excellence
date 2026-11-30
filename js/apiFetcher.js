@@ -225,6 +225,15 @@ function skipCurrentQuestion() {
         })
         .then((skipData) => {
             if (skipData.status === "OK") {
+                if (typeof recordHistoryEntry === "function" && currentQuestion) {
+                    recordHistoryEntry(sessionID, {
+                        questionText: currentQuestion.questionText,
+                        answer: "(Skipped)",
+                        outcome: "skipped",
+                        scoreAdjustment: skipData.scoreAdjustment || currentQuestion.skipScore || -5,
+                        requiresLocation: currentQuestion.requiresLocation
+                    });
+                }
                 setBanner("resultMessage", skipData.message || "Question skipped.", "info");
                 if (skipData.completed) {
                     location.href = "leaderboard.html";
@@ -319,7 +328,7 @@ function fetchQuestion() {
 //Submits the user's typed answer to the /answer endpoint and handles feedback, progression to the next question, or redirection on hunt completion/timeout
 async function submitUserAnswer() {
     const input = document.getElementById("userAnswer");
-    const answer = input ? input.value.trim() : "";
+    const answer = (input ? input.value : selectedChoiceAnswer).trim();
 
     const validationError = validateAnswerByType(answer, currentQuestion ? currentQuestion.questionType : "TEXT");
     if (validationError) {
@@ -345,6 +354,15 @@ async function submitUserAnswer() {
         .then((answerData) => {
             if (answerData.status === "OK") {
                 // Show API feedback ("success" if correct, "error" if incorrect)
+                if (typeof recordHistoryEntry === "function" && currentQuestion) {
+                    recordHistoryEntry(sessionID, {
+                        questionText: currentQuestion.questionText,
+                        answer: answer,
+                        outcome: answerData.correct ? "correct" : "wrong",
+                        scoreAdjustment: answerData.scoreAdjustment || 0,
+                        requiresLocation: currentQuestion.requiresLocation
+                    });
+                }
                 setBanner("resultMessage", answerData.message, answerData.correct ? "success" : "error");
 
                 // Redirect if this answer finished the treasure hunt
@@ -373,15 +391,82 @@ async function submitUserAnswer() {
         });
 }
 
+function buildScoreShareText() {
+    const rawName = document.getElementById("scorePlayerName")?.textContent || getCookie("playerName") || "Explorer";
+    const rawHunt = document.getElementById("leaderboardHeader")?.textContent || "Treasure Hunt";
+    const name = sanitizePlayerName(rawName, 24);
+    const hunt = sanitizePlayerName(rawHunt, 40);
+    const score = document.getElementById("playerScore")?.textContent || "0";
+    return `I just scored ${score} points as "${name}" in ${hunt} using Excellence Treasure Hunt! Try it: https://perfluorohexyloctane.github.io/Excellence/list.html @ExcellenceTHunt`;
+}
+
+function shareScoreToTwitter() {
+    const text = buildScoreShareText();
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function copyScoreSummary() {
+    const text = buildScoreShareText();
+    if (navigator.share) {
+        navigator.share({ title: "Excellence Treasure Hunt Score", text }).catch(() => {});
+        return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+            setBanner("shareFeedback", "Score card copied to clipboard!", "success");
+        }).catch(() => {
+            setBanner("shareFeedback", text, "info");
+        });
+    } else {
+        setBanner("shareFeedback", text, "info");
+    }
+}
+
+function sanitizePlayerName(rawName, maxLen = 24) {
+    if (typeof rawName !== "string") return "Player";
+
+    let cleaned = rawName
+        // Remove ASCII control chars and invisible/bidi override characters
+        .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+        .trim();
+
+    // Collapse stacked combining marks (Zalgo) to at most 1 per character
+    cleaned = cleaned.replace(/([\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f])\1+/g, "$1");
+
+    // Collapse excessive repeated characters (e.g. "‰‰‰..." or "aaaa...")
+    cleaned = cleaned.replace(/(.)\1{3,}/g, "$1$1$1…");
+
+    if (!cleaned) return "Player";
+
+    const chars = Array.from(cleaned);
+    return chars.length > maxLen ? `${chars.slice(0, maxLen).join("")}…` : cleaned;
+}
+
 // Populates leaderboard.html with the top 20 sorted players and the current player's score
 function displayLeaderboard() {
     // Fall back to the saved cookie if sessionID isn't already in memory
     const activeSession = sessionID || getCookie("sessionID");
+    const activePlayer = getCookie("playerName");
     if (!activeSession) {
         setBanner("sessionBanner", "No active session found. Start a treasure hunt first.", "error");
         return;
     }
-    const leaderboardURL = `${API_BASE}/leaderboard?session=${encodeURIComponent(activeSession)}&sorted&limit=20`;
+
+    // Render earned badges on leaderboard
+    const badgesEl = document.getElementById("leaderboardBadges");
+    if (badgesEl && typeof loadBadges === "function") {
+        const badges = loadBadges(activeSession);
+        badgesEl.innerHTML = "";
+        badges.forEach((b) => {
+            const span = document.createElement("span");
+            span.className = "badge badge-prize";
+            span.textContent = `★ ${b.title}`;
+            badgesEl.appendChild(span);
+        });
+    }
+
+    const leaderboardURL = `${API_BASE}/leaderboard?session=${encodeURIComponent(activeSession)}&sorted&limit=25`;
     const scoreURL = `${API_BASE}/score?session=${encodeURIComponent(activeSession)}`;
 
     // 1. Fetch and render the sorted leaderboard table
@@ -389,7 +474,7 @@ function displayLeaderboard() {
         .then((response) => response.json())
         .then((leaderboardData) => {
             if (leaderboardData.status === "OK") {
-                document.getElementById("leaderboardHeader").innerText = leaderboardData.treasureHuntName;
+                document.getElementById("leaderboardHeader").innerText = leaderboardData.treasureHuntName || "Leaderboard";
                 document.getElementById("leaderboard").style.display = "block";
                 const users = leaderboardData.leaderboard || [];
                 const tableHeader = document.getElementById("usersTableHeader");
@@ -397,21 +482,40 @@ function displayLeaderboard() {
                 tableHeader.innerHTML = "";
                 tableBody.innerHTML = "";
 
+
                 // Build table header row
                 const headerRow = document.createElement("tr");
-                ["#", "Name", "Score", "Completion Date"].forEach((headData) => {
+                ["Rank", "Player", "Score", "Completed"].forEach((headData) => {
                     const header = document.createElement("th");
                     header.innerText = headData;
                     headerRow.appendChild(header);
                 });
                 tableHeader.appendChild(headerRow);
 
+                const cleanActivePlayer = activePlayer ? sanitizePlayerName(activePlayer) : "";
+
                 // Build a row for each player entry
                 users.forEach((user, idx) => {
+                    const cleanPlayer = sanitizePlayerName(user.player);
                     const row = document.createElement("tr");
-                    const formattedTime = user.completionTime ? new Date(user.completionTime).toLocaleDateString() : "In progress";
-                    [idx + 1, user.player, user.score, formattedTime].forEach((text) => {
+                    if (cleanActivePlayer && cleanPlayer === cleanActivePlayer) {
+                        row.className = "current-player-row";
+                    }
+
+                    const rankCell = document.createElement("td");
+                    const rankPill = document.createElement("span");
+                    rankPill.className = `rank-pill ${idx < 3 ? `rank-${idx + 1}` : ""}`.trim();
+                    rankPill.textContent = `#${idx + 1}`;
+                    rankCell.appendChild(rankPill);
+                    row.appendChild(rankCell);
+
+                    const formattedTime = user.completionTime
+                        ? new Date(user.completionTime).toLocaleDateString()
+                        : "In progress";
+
+                    [cleanPlayer, user.score, formattedTime].forEach((text, colIdx) => {
                         const cell = document.createElement("td");
+                        if (colIdx === 0) cell.className = "player-name-cell";
                         cell.textContent = text;
                         row.appendChild(cell);
                     });
@@ -419,7 +523,9 @@ function displayLeaderboard() {
                 });
             }
         })
-        .catch(() => {});
+        .catch(() => {
+            setBanner("sessionBanner", "Could not load leaderboard from server.", "error");
+        });
 
     // 2. Fetch and display the current player's individual score and name
     fetch(scoreURL)
@@ -428,8 +534,12 @@ function displayLeaderboard() {
             if (scoreData.status === "OK") {
                 const scoreEl = document.getElementById("playerScore");
                 const playerEl = document.getElementById("scorePlayerName");
+                const statusEl = document.getElementById("huntStatusVal");
                 if (scoreEl) scoreEl.textContent = scoreData.score;
-                if (playerEl && scoreData.player) playerEl.textContent = scoreData.player;
+                if (playerEl && scoreData.player) {
+                    playerEl.textContent = sanitizePlayerName(scoreData.player);
+                }
+                if (statusEl) statusEl.textContent = scoreData.completed || scoreData.finished ? "Finished" : "Active";
             }
         })
         .catch(() => {});

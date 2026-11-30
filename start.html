@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Play Session - Excellence Treasure Hunt</title>
     <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRT7QR6MGD"></script>
     <script>
@@ -31,7 +32,7 @@
     <section id="resumeSessionCard" class="card" style="display: none;">
         <h1 class="page-title">Unfinished Hunt Found</h1>
         <p class="page-subtitle">
-            Welcome back, <strong id="resumePlayerName"></strong> You have an active session for
+            Welcome back, <strong id="resumePlayerName"></strong>! You have an active session for
             <strong id="resumeHuntName">this treasure hunt</strong>.
         </p>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -90,6 +91,8 @@
 
         <div class="action-row">
             <button type="button" id="qrScanBtn" class="btn btn-secondary" onclick="openQrModal()">Scan QR</button>
+            <button type="button" id="mapBtn" class="btn btn-secondary" onclick="openMapModal()">Path Map</button>
+            <button type="button" id="historyBtn" class="btn btn-secondary" onclick="openHistoryModal()">History</button>
             <button type="button" id="skipBtn" class="btn btn-secondary" style="display: none;" onclick="skipCurrentQuestion()">Skip Question</button>
             <a href="leaderboard.html" class="btn btn-secondary">Leaderboard</a>
         </div>
@@ -121,9 +124,37 @@
     </div>
 </div>
 
+<!-- History & Badges Modal -->
+<div id="historyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2 id="historyModalTitle">Answer Log &amp; Badges</h2>
+            <button type="button" class="btn btn-secondary" onclick="closeHistoryModal()" aria-label="Close history">Close</button>
+        </div>
+        <div id="badgesContainer" class="badge-row" style="margin-bottom: 14px;"></div>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<!-- Path Map Modal -->
+<div id="mapModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2 id="mapModalTitle">Visited Locations &amp; Path</h2>
+            <button type="button" class="btn btn-secondary" onclick="closeMapModal()" aria-label="Close map">Close</button>
+        </div>
+        <p id="mapPathSummary" style="margin: 0 0 10px; font-size: 0.9rem; color: #475569;"></p>
+        <div id="huntMapCanvas" style="width: 100%; height: 320px; border-radius: 10px; overflow: hidden; border: 1px solid #dbe3ee; margin-bottom: 10px;"></div>
+        <button type="button" class="btn btn-primary btn-block" onclick="manualSyncGpsForMap()">Sync GPS Now</button>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="js/lib/instascan.min.js"></script>
 <script src="js/cookies.js"></script>
 <script src="js/geolocation.js"></script>
+<script src="js/history.js"></script>
+<script src="js/mapView.js"></script>
 <script src="js/qrScanner.js"></script>
 <script src="js/apiFetcher.js"></script>
 </body>

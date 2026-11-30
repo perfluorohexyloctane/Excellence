@@ -2,26 +2,74 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>LEADERBOARD</title>
-    <script src="js/cookies.js"></script>
-    <script src="js/apiFetcher.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - Excellence Treasure Hunt</title>
+    <link rel="stylesheet" href="css/theme.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRT7QR6MGD"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-RRT7QR6MGD');
+    </script>
 </head>
 <body>
-    <h1 id="leaderboardHeader">Loading Leaderboard...</h1>
-    <div id="leaderboard" style="display: none;">
-        <table id="usersTable">
-            <thead id="usersTableHeader"></thead>
-            <tbody id="usersTableBody"></tbody>
-        </table>
-        <div id="playerScoreSection">
-            <p><b>Player: </b><span id="scorePlayerName">-</span></p>
-            <p><b>Score: </b><span id="playerScore">-</span></p>
+<header class="topbar">
+    <a class="topbar-brand" href="app.html">&larr; Hunts</a>
+    <nav class="topbar-nav" aria-label="Leaderboard navigation">
+        <a href="index.html">Home</a>
+        <a href="app.html">Play</a>
+        <a href="notes.html">Notes</a>
+    </nav>
+</header>
+
+<main class="app-container">
+    <div id="sessionBanner" class="status-banner" role="alert"></div>
+
+    <section class="card" id="playerSummaryCard">
+        <h1 id="leaderboardHeader" class="page-title">Loading Leaderboard...</h1>
+        <div class="hud-bar" style="margin-top: 14px;">
+            <div class="hud-stat">
+                <span class="hud-label">Player</span>
+                <span id="scorePlayerName" class="hud-value">-</span>
+            </div>
+            <div class="hud-stat">
+                <span class="hud-label">Final Score</span>
+                <span id="playerScore" class="hud-value">-</span>
+            </div>
+            <div class="hud-stat">
+                <span class="hud-label">Status</span>
+                <span id="huntStatusVal" class="hud-value">Active</span>
+            </div>
         </div>
-        <button id="menuButton" onclick=refreshGame()>Main menu</button>
-    </div>
-</body>
+
+        <div id="leaderboardBadges" class="badge-row" style="margin-bottom: 14px;"></div>
+
+        <div class="action-row">
+            <button type="button" class="btn btn-primary" onclick="shareScoreToTwitter()">Share on X</button>
+            <button type="button" class="btn btn-secondary" onclick="copyScoreSummary()">Copy Result</button>
+            <button type="button" id="menuButton" class="btn btn-secondary" onclick="refreshGame()">New Hunt</button>
+        </div>
+        <p id="shareFeedback" class="status-banner" style="margin-top: 10px;"></p>
+    </section>
+
+    <section class="card" id="leaderboard" style="display: none;">
+        <h2 style="margin: 0 0 8px; font-size: 1.15rem;">Top Players</h2>
+        <div style="overflow-x: auto;">
+            <table id="usersTable" class="leaderboard-table">
+                <thead id="usersTableHeader"></thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="js/cookies.js"></script>
+<script src="js/history.js"></script>
+<script src="js/apiFetcher.js"></script>
 <script>
-    //ensures usersTableBody exists before JavaScript tries to grab it
-    document.addEventListener('DOMContentLoaded', displayLeaderboard);
+    document.addEventListener("DOMContentLoaded", displayLeaderboard);
 </script>
+</body>
 </html>

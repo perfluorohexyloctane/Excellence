@@ -1,0 +1,128 @@
+// Excellence Treasure Hunt - Question History & Achievement Badges
+// Stores a local audit trail of past questions/answers per session and unlocks milestone badges.
+
+function getHistoryKey(sessionId) {
+    return `excellence_history_${sessionId || getCookie("sessionID")}`;
+}
+
+function getBadgesKey(sessionId) {
+    return `excellence_badges_${sessionId || getCookie("sessionID")}`;
+}
+
+function loadQuestionHistory(sessionId) {
+    try {
+        return JSON.parse(localStorage.getItem(getHistoryKey(sessionId)) || "[]");
+    } catch (_) {
+        return [];
+    }
+}
+
+function loadBadges(sessionId) {
+    try {
+        return JSON.parse(localStorage.getItem(getBadgesKey(sessionId)) || "[]");
+    } catch (_) {
+        return [];
+    }
+}
+
+function unlockBadge(sessionId, id, title, description) {
+    const badges = loadBadges(sessionId);
+    if (badges.some((b) => b.id === id)) return false;
+    badges.push({ id, title, description, unlockedAt: Date.now() });
+    try {
+        localStorage.setItem(getBadgesKey(sessionId), JSON.stringify(badges));
+    } catch (_) {}
+    return true;
+}
+
+function recordQrScanBadge() {
+    const sid = typeof sessionID !== "undefined" && sessionID ? sessionID : getCookie("sessionID");
+    if (!sid) return;
+    unlockBadge(sid, "qr_hunter", "QR Hunter", "Scanned a live QR clue with the in-app camera.");
+}
+
+function recordHistoryEntry(sessionId, entry) {
+    if (!sessionId) return;
+    const list = loadQuestionHistory(sessionId);
+    list.push({
+        questionText: (entry.questionText || "").replace(/<[^>]+>/g, " ").trim(),
+        answer: entry.answer || "(Skipped)",
+        outcome: entry.outcome || "unknown", // correct | wrong | skipped
+        scoreAdjustment: typeof entry.scoreAdjustment === "number" ? entry.scoreAdjustment : 0,
+        requiresLocation: Boolean(entry.requiresLocation),
+        timestamp: Date.now()
+    });
+
+    try {
+        localStorage.setItem(getHistoryKey(sessionId), JSON.stringify(list));
+    } catch (_) {}
+
+    // Evaluate achievement badges
+    const correctCount = list.filter((e) => e.outcome === "correct").length;
+    if (correctCount >= 1) {
+        unlockBadge(sessionId, "first_clue", "First Clue Solved", "Answered your first treasure hunt clue correctly.");
+    }
+    if (list.length >= 3) {
+        const last3 = list.slice(-3);
+        if (last3.every((e) => e.outcome === "correct")) {
+            unlockBadge(sessionId, "streak_3", "Hot Streak (3x)", "Solved 3 clues in a row without a mistake.");
+        }
+    }
+    if (entry.requiresLocation && entry.outcome === "correct") {
+        unlockBadge(sessionId, "gps_explorer", "GPS Explorer", "Solved a location-verified clue on site.");
+    }
+}
+
+function openHistoryModal() {
+    const modal = document.getElementById("historyModal");
+    const listEl = document.getElementById("historyList");
+    const badgesEl = document.getElementById("badgesContainer");
+    if (!modal || !listEl) return;
+
+    const sid = typeof sessionID !== "undefined" && sessionID ? sessionID : getCookie("sessionID");
+    const history = loadQuestionHistory(sid);
+    const badges = loadBadges(sid);
+
+    if (badgesEl) {
+        badgesEl.innerHTML = "";
+        if (badges.length === 0) {
+            badgesEl.innerHTML = '<span class="badge">No badges unlocked yet — keep solving clues!</span>';
+        } else {
+            badges.forEach((b) => {
+                const span = document.createElement("span");
+                span.className = "badge badge-prize";
+                span.title = b.description;
+                span.textContent = `★ ${b.title}`;
+                badgesEl.appendChild(span);
+            });
+        }
+    }
+
+    listEl.innerHTML = "";
+    if (history.length === 0) {
+        listEl.innerHTML = '<p class="empty-state">No answers recorded yet in this session.</p>';
+    } else {
+        history.slice().reverse().forEach((item, idx) => {
+            const div = document.createElement("div");
+            div.className = `history-item outcome-${item.outcome}`;
+            const sign = item.scoreAdjustment > 0 ? `+${item.scoreAdjustment}` : `${item.scoreAdjustment}`;
+            const timeStr = new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            div.innerHTML = `
+        <div class="history-item-top">
+          <strong>#${history.length - idx} • ${item.outcome.toUpperCase()} (${sign} pts)</strong>
+          <span style="font-size:0.8rem; color:#64748b;">${timeStr}</span>
+        </div>
+        <p style="margin:4px 0; font-size:0.9rem;">${item.questionText}</p>
+        <p style="margin:0; font-size:0.85rem; color:#475569;"><strong>Your Answer:</strong> ${item.answer}</p>
+      `;
+            listEl.appendChild(div);
+        });
+    }
+
+    modal.style.display = "flex";
+}
+
+function closeHistoryModal() {
+    const modal = document.getElementById("historyModal");
+    if (modal) modal.style.display = "none";
+}
