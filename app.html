@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Play Treasure Hunts - Excellence</title>
+    <!-- PWA manifest, theme colour, and home-screen icons -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#17212b">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="stylesheet" href="css/theme.css">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRT7QR6MGD"></script>
@@ -20,6 +25,7 @@
     <nav class="topbar-nav" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="app.html" class="active">Play</a>
+        <a href="test.html">Testing</a>
         <a href="notes.html">Notes</a>
     </nav>
 </header>
@@ -31,6 +37,7 @@
     <div class="toolbar">
         <input type="search" id="huntSearch" class="input-field" placeholder="Filter treasure hunts by name..." aria-label="Filter treasure hunts">
         <button type="button" id="refreshHuntsBtn" class="btn btn-secondary">Refresh</button>
+        <button type="button" id="pwaInstallBtn" class="btn btn-primary" style="display: none;" onclick="installExcellencePWA()">Install App</button>
     </div>
 
     <div id="statusBanner" class="status-banner" role="alert"></div>
@@ -43,6 +50,7 @@
 </main>
 
 <script src="js/cookies.js"></script>
+<script src="js/pwa.js"></script>
 <script src="js/list.js"></script>
 </body>
 </html>
