@@ -3,38 +3,97 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Excellence Treasure Hunt — Mobile GPS &amp; QR Client</title>
+  <!-- PWA manifest, theme colour, and home-screen icons -->
   <link rel="manifest" href="manifest.json">
-  <title>Welcome to Excellence Treasure Hunt</title>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRT7QR6MGD"></script><!-- Google tag (gtag.js) -->
+  <meta name="theme-color" content="#17212b">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <!-- Shared theme + landing styles -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRT7QR6MGD"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-RRT7QR6MGD');
-
-    window.addEventListener('load', () => {
-      'use strict';
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./js/serviceWorker.js');
-      }
-    });
   </script>
 </head>
 <body>
-<h1>Excellence Treasure Hunt</h1>
-<p>Excellence is a mobile web client that enables its users to participate in a Treasure Hunt held by UCLan Cyprus. It is currently in development by Lucas Theophanous, Nicolas J. Papadopoulos, and Antreas Kalli.</p>
+<!-- Sticky top navigation bar -->
+<header class="topbar">
+  <a class="topbar-brand" href="index.html">Excellence Treasure Hunt</a>
+  <nav class="topbar-nav" aria-label="Main navigation">
+    <a href="index.html" class="active">Home</a>
+    <a href="app.html">Play</a>
+    <a href="test.html">Testing</a>
+    <a href="notes.html">Notes</a>
+  </nav>
+</header>
 
-<nav>
-  <a href="app.html">Play Treasure Hunts</a> |
-  <a href="notes.html">Meeting Notes</a>
-</nav>
+<main>
+  <!-- Asymmetric editorial split hero -->
+  <section class="landing-hero">
+    <div class="landing-hero-grid">
+      <div>
+        <span class="coord-stamp">35.0085&deg; N, 33.6970&deg; E &bull; UCLan Cyprus</span>
+        <h1 class="hero-title">A Field-Ready Treasure Hunt App Built for Real Campus Play.</h1>
+        <p class="hero-lead">
+          Excellence is a lightweight Progressive Web App connecting directly to the CodeCyprus Treasure Hunt API.
+          Follow GPS checkpoints, scan physical QR clues, map your trail, and race the live leaderboard from any phone.
+        </p>
+        <div class="hero-actions">
+          <a href="app.html" class="btn btn-primary">Launch Treasure Hunt</a>
+          <button type="button" id="pwaInstallBtn" class="btn btn-secondary" style="display: none;" onclick="installExcellencePWA()">Install as App</button>
+          <a href="notes.html" class="btn btn-secondary">Project Notes</a>
+        </div>
+      </div>
 
-<hr>
+      <!-- Field Pass quick-spec card -->
+      <aside class="hero-field-card" aria-label="Application overview">
+        <div class="hero-icon-row">
+          <img src="icons/icon-192.png" alt="Excellence Treasure Hunt logo" class="hero-icon">
+          <div>
+            <strong style="font-family:var(--font-serif); font-size:1.1rem; display:block;">Excellence Client</strong>
+            <span style="font-size:0.85rem; color:var(--text-secondary);">CO1034 Computing Challenge</span>
+          </div>
+        </div>
+        <ul class="hero-spec-list">
+          <li><span>API Coverage</span><strong>8 / 8 Endpoints</strong></li>
+          <li><span>Question UI</span><strong>5 Dynamic Types</strong></li>
+          <li><span>Sensors</span><strong>GPS + QR Camera</strong></li>
+          <li><span>Installable</span><strong>PWA Ready</strong></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
 
-<blockquote class="twitter-tweet">
-  <p lang="en" dir="ltr">Welcome to Excellence Treasure Hunt!</p>&mdash; Excellence Treasure Hunt (@ExcellenceTHunt)
-  <a href="https://x.com/ExcellenceTHunt/status/2114693171867189511?ref_src=twsrc%5Etfw">October 26, 2026</a>
-</blockquote>
-<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+  <!-- Existing X / Twitter feed embed (keeping this until remaining sections are built, and then I'll add the other socials) -->
+  <section class="landing-section">
+    <div class="card" style="max-width: 560px; margin: 0 auto;">
+      <h2 style="margin-top: 0; font-size: 1.25rem;">Latest Update on X</h2>
+      <blockquote class="twitter-tweet">
+        <p lang="en" dir="ltr">Welcome to Excellence Treasure Hunt!</p>&mdash; Excellence Treasure Hunt (@ExcellenceTHunt)
+        <a href="https://x.com/ExcellenceTHunt/status/2114693171867189511?ref_src=twsrc%5Etfw">October 26, 2026</a>
+      </blockquote>
+      <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+    </div>
+  </section>
+</main>
+
+<!-- Global footer -->
+<footer class="site-footer">
+  <p style="margin: 0 0 10px;"><strong>Excellence Treasure Hunt</strong> &bull; UCLan Cyprus CO1034</p>
+  <p style="margin: 0;">
+    <a href="app.html">Play App</a>
+    <a href="test.html">Testing &amp; QA</a>
+    <a href="notes.html">Meeting Notes</a>
+    <a href="list.html">Quick Start</a>
+  </p>
+</footer>
+
+<script src="js/pwa.js"></script>
 </body>
 </html>

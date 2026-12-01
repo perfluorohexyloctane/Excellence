@@ -1,0 +1,139 @@
+/* Excellence Treasure Hunt - Landing Page Styles */
+/* Asymmetric editorial split hero inspired by field-guide maps & travelogues */
+
+.landing-hero {
+    border-bottom: 3px solid var(--ink-border);
+    background-color: var(--bg-surface);
+    padding: 48px 20px 54px;
+}
+
+.landing-hero-grid {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.35fr 0.9fr;
+    gap: 28px;
+    align-items: center;
+}
+
+.coord-stamp {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1.5px solid var(--ink-border);
+    background: var(--bg-card);
+    color: var(--accent-primary);
+    margin-bottom: 14px;
+}
+
+.hero-title {
+    margin: 0 0 14px;
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    line-height: 1.12;
+    color: var(--text-primary);
+}
+
+.hero-lead {
+    margin: 0 0 24px;
+    font-size: 1.04rem;
+    color: var(--text-secondary);
+    max-width: 560px;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Right-hand summary card */
+.hero-field-card {
+    background: var(--bg-card);
+    border: 2px solid var(--ink-border);
+    border-top: 6px solid var(--accent-primary);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    box-shadow: var(--shadow-md);
+}
+
+.hero-icon-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px dashed var(--border-color);
+}
+
+.hero-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    border: 2px solid var(--ink-border);
+    flex-shrink: 0;
+}
+
+.hero-spec-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    display: grid;
+    gap: 8px;
+}
+
+.hero-spec-list li {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 6px;
+}
+
+.landing-section {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 46px 20px;
+}
+
+.section-heading {
+    margin: 0 0 8px;
+    font-size: 1.75rem;
+}
+
+.section-subheading {
+    margin: 0 0 28px;
+    max-width: 660px;
+    color: var(--text-secondary);
+}
+
+.site-footer {
+    background: var(--text-primary);
+    border-top: 3px solid var(--accent-primary);
+    color: #e7dfd1;
+    padding: 30px 20px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.site-footer a {
+    color: #fde68a;
+    text-decoration: none;
+    margin: 0 10px;
+    font-weight: 600;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 780px) {
+    .landing-hero-grid {
+        grid-template-columns: 1fr;
+    }
+}
