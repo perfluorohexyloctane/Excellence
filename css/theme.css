@@ -657,6 +657,17 @@ a {
     text-overflow: ellipsis;
 }
 
+/* UAT test plan table */
+.uat-table td {
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
+.uat-table td:first-child,
+.uat-table td:last-child {
+    white-space: nowrap;
+}
+
 /* Rank badge pill */
 .rank-pill {
     display: inline-block;
