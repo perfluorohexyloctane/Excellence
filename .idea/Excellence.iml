@@ -7,5 +7,6 @@
     <orderEntry type="library" name="widgets" level="application" />
     <orderEntry type="library" name="leaflet" level="application" />
     <orderEntry type="library" name="marked" level="application" />
+    <orderEntry type="library" name="marked" level="application" />
   </component>
 </module>
