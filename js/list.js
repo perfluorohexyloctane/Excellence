@@ -1,13 +1,11 @@
-// Excellence Treasure Hunt - Challenge List Controller
+// Handles fetching and displaying available treasure hunts on app.html
+
 const API_LIST_URL = "https://codecyprus.org/th/api/list";
-//In-memory store of fetched treasure hunts so client-side search can filter without fetching again
+
+// Store hunts locally so the search bar can filter without calling the API again
 let cachedHunts = [];
 
-/*
- Formats a millisecond duration into a human-friendly minutes/hours string
- @param {number} ms - Duration in milliseconds
- @returns {string} Formatted duration (e.g., "45 min", "1h 30m", "2h", or "Untimed")
-*/
+// Turn milliseconds into a readable duration like "30 min" or "1h 15m"
 function formatDuration(ms) {
     if (!ms || ms <= 0) return "Untimed";
     const mins = Math.round(ms / 60000);
@@ -16,11 +14,16 @@ function formatDuration(ms) {
     const rem = mins % 60;
     return rem ? `${hrs}h ${rem}m` : `${hrs}h`;
 }
-/*
- Displays or clears a status/error banner at the top of the challenge list
- @param {string} message - Message to show; pass an empty string to hide the banner
- @param {string} [type="info"] - Banner styling modifier ("info", "success", or "error")
-*/
+
+// Check if the saved cookie session has already run out of time
+function isSavedSessionExpired() {
+    const startedAt = Number(typeof getCookie === "function" ? getCookie("sessionStartedAt") : 0);
+    const maxDuration = Number(typeof getCookie === "function" ? getCookie("huntMaxDuration") : 0);
+    if (!startedAt || !maxDuration) return false;
+    return Date.now() >= startedAt + maxDuration;
+}
+
+// Show or hide the status banner above the hunt list
 function showListStatus(message, type) {
     const banner = document.getElementById("statusBanner");
     if (!banner) return;
@@ -33,26 +36,23 @@ function showListStatus(message, type) {
     banner.textContent = message;
 }
 
-//Renders three placeholder skeleton cards inside #challenges while API data is loading
+// Show placeholder cards while waiting for the API response
 function showSkeletons() {
     const list = document.getElementById("challenges");
     if (!list) return;
     list.innerHTML = `
-    <li class="skeleton-card" aria-hidden="true"></li>
-    <li class="skeleton-card" aria-hidden="true"></li>
-    <li class="skeleton-card" aria-hidden="true"></li>
-  `;
+        <li class="skeleton-card" aria-hidden="true"></li>
+        <li class="skeleton-card" aria-hidden="true"></li>
+        <li class="skeleton-card" aria-hidden="true"></li>
+    `;
 }
-/*
- Builds and renders clickable treasure hunt cards inside the #challenges list
- Checks cookies to highlight if the player already has an active session for a hunt
- @param {Array<Object>} hunts - Array of treasure hunt objects returned by the API
-*/
+
+// Build and display the hunt cards inside #challenges
 function renderHunts(hunts) {
     const list = document.getElementById("challenges");
     if (!list) return;
     list.innerHTML = "";
-    // Show an empty-state message if the API returned no hunts or search found no matches
+
     if (!hunts || hunts.length === 0) {
         const empty = document.createElement("li");
         empty.className = "card empty-state";
@@ -60,31 +60,32 @@ function renderHunts(hunts) {
         list.appendChild(empty);
         return;
     }
-    // Safely read saved session cookies (if cookies.js is loaded) to detect resumable games
+
     const savedHuntId = typeof getCookie === "function" ? getCookie("treasureHuntID") : "";
     const savedSession = typeof getCookie === "function" ? getCookie("sessionID") : "";
+    const sessionStillActive = savedSession !== "" && !isSavedSessionExpired();
+    const now = Date.now();
 
     hunts.forEach((hunt) => {
         const item = document.createElement("li");
-        // Construct the link to start.html passing hunt metadata via URL query parameters
-        const link = document.createElement("a");
-        link.className = "hunt-card-link";
-        link.href = `start.html?uuid=${encodeURIComponent(hunt.uuid)}&app=ExcellenceApp&name=${encodeURIComponent(hunt.name)}&duration=${encodeURIComponent(hunt.maxDuration || 0)}`;
-        // Card header & title
+        item.className = "hunt-card-link";
+
+        const isFinished = hunt.endsOn && now > hunt.endsOn;
+
         const header = document.createElement("div");
         header.className = "hunt-card-header";
-
         const title = document.createElement("h2");
         title.className = "hunt-card-title";
         title.textContent = hunt.name || "Untitled Treasure Hunt";
         header.appendChild(title);
-        // Hunt description
+
         const desc = document.createElement("p");
         desc.className = "hunt-card-desc";
         desc.textContent = hunt.description || "Join this live CodeCyprus Treasure Hunt challenge.";
-        // Metadata badges row (Duration, Prize, and Resume indicator)
+
         const badges = document.createElement("div");
         badges.className = "badge-row";
+        badges.style.marginBottom = "12px";
 
         const durationBadge = document.createElement("span");
         durationBadge.className = "badge badge-active";
@@ -97,28 +98,55 @@ function renderHunts(hunts) {
             prizeBadge.textContent = "Prize Available";
             badges.appendChild(prizeBadge);
         }
-        // Highlight card if an unfinished session cookie matches this hunt's UUID
-        if (savedSession && savedHuntId === hunt.uuid) {
+
+        if (isFinished) {
+            const doneBadge = document.createElement("span");
+            doneBadge.className = "badge";
+            doneBadge.textContent = "Finished";
+            badges.appendChild(doneBadge);
+        } else if (sessionStillActive && savedHuntId === hunt.uuid) {
             const resumeBadge = document.createElement("span");
             resumeBadge.className = "badge badge-resume";
-            resumeBadge.textContent = "Session In Progress — Tap to Resume";
+            resumeBadge.textContent = "Session In Progress";
             badges.appendChild(resumeBadge);
         }
-        // Assemble card DOM hierarchy and append to the list
-        link.appendChild(header);
-        link.appendChild(desc);
-        link.appendChild(badges);
-        item.appendChild(link);
+
+        // Action buttons: Play/Resume and direct Leaderboard link (works even without an active session)
+        const actions = document.createElement("div");
+        actions.className = "action-row";
+        actions.style.marginTop = "4px";
+
+        if (!isFinished) {
+            const playLink = document.createElement("a");
+            playLink.className = "btn btn-primary";
+            playLink.href = `start.html?uuid=${encodeURIComponent(hunt.uuid)}&app=ExcellenceApp&name=${encodeURIComponent(hunt.name)}&duration=${encodeURIComponent(hunt.maxDuration || 0)}`;
+            playLink.textContent = (sessionStillActive && savedHuntId === hunt.uuid) ? "Resume Hunt" : "Play Hunt";
+            actions.appendChild(playLink);
+        }
+
+        const lbLink = document.createElement("a");
+        lbLink.className = "btn btn-secondary";
+        lbLink.href = `leaderboard.html?uuid=${encodeURIComponent(hunt.uuid)}`;
+        lbLink.textContent = "Leaderboard";
+        actions.appendChild(lbLink);
+
+        item.appendChild(header);
+        item.appendChild(desc);
+        item.appendChild(badges);
+        item.appendChild(actions);
         list.appendChild(item);
     });
 }
 
-//Fetches the list of available treasure hunts from the CodeCyprus /list endpoint, caches the result in `cachedHunts`, and renders the cards
+// Fetch hunts from CodeCyprus /api/list (optionally including finished hunts)
 function getChallenges() {
     showListStatus("", "");
     showSkeletons();
 
-    fetch(API_LIST_URL)
+    const includeFinished = document.getElementById("includeFinishedToggle")?.checked;
+    const url = includeFinished ? `${API_LIST_URL}?include-finished` : API_LIST_URL;
+
+    fetch(url)
         .then((res) => {
             if (!res.ok) throw new Error(`Server returned HTTP ${res.status}`);
             return res.json();
@@ -130,7 +158,6 @@ function getChallenges() {
                 renderHunts([]);
                 return;
             }
-            // Save to cache for instant search filtering and render the list
             cachedHunts = thcResponse.treasureHunts || [];
             renderHunts(cachedHunts);
         })
@@ -139,11 +166,12 @@ function getChallenges() {
             renderHunts([]);
         });
 }
-// Initialize search filtering, refresh button, and initial API fetch once the DOM is ready
+
 document.addEventListener("DOMContentLoaded", () => {
     const searchInput = document.getElementById("huntSearch");
     const refreshBtn = document.getElementById("refreshHuntsBtn");
-    // Filter cachedHunts live as the user types in the search bar
+    const finishedToggle = document.getElementById("includeFinishedToggle");
+
     if (searchInput) {
         searchInput.addEventListener("input", () => {
             const query = searchInput.value.trim().toLowerCase();
@@ -158,10 +186,9 @@ document.addEventListener("DOMContentLoaded", () => {
             renderHunts(filtered);
         });
     }
-    // Re-fetch fresh hunt data from the server when Refresh is clicked
-    if (refreshBtn) {
-        refreshBtn.addEventListener("click", getChallenges);
-    }
-    // Load treasure hunts immediately on page open
+
+    if (refreshBtn) refreshBtn.addEventListener("click", getChallenges);
+    if (finishedToggle) finishedToggle.addEventListener("change", getChallenges);
+
     getChallenges();
 });

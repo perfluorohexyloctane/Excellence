@@ -56,11 +56,29 @@ function clearSessionCookies() {
 /**
  * Extracts http/https URLs from question text so users can open external clues in a new tab.
  */
+// Finds any http:// or https:// links inside a question so we can show clickable buttons
 function extractUrlsFromText(text) {
     if (!text) return [];
-    const plain = text.replace(/<[^>]+>/g, " ");
-    const matches = plain.match(/https?:\/\/[^\s"'<>]+/gi) || [];
-    return [...new Set(matches.map((u) => u.replace(/[.,);!?]+$/, "")))];
+
+    // Strip any HTML tags using a temporary element so we only scan plain text
+    const temp = document.createElement("div");
+    temp.innerHTML = text;
+    const words = (temp.textContent || "").split(/\s+/);
+
+    const found = [];
+    for (let i = 0; i < words.length; i++) {
+        let word = words[i].trim();
+        if (word.startsWith("http://") || word.startsWith("https://")) {
+            // Trim trailing punctuation like a period or comma at the end of a sentence
+            while (word.length > 0 && ".,);!?".includes(word[word.length - 1])) {
+                word = word.slice(0, -1);
+            }
+            if (!found.includes(word)) {
+                found.push(word);
+            }
+        }
+    }
+    return found;
 }
 
 function renderQuestionLinks(questionText) {
@@ -617,13 +635,22 @@ function startGame() {
     const savedSession = getCookie("sessionID");
     const savedHuntID = getCookie("treasureHuntID");
 
-    if (savedName !== "" && savedSession !== "" && savedHuntID === treasureHuntID) {
+    // Check if the saved session's timer has already expired before offering to resume it
+    const savedStartedAt = Number(getCookie("sessionStartedAt") || 0);
+    const savedDuration = Number(getCookie("huntMaxDuration") || 0);
+    const hasExpired = savedStartedAt > 0 && savedDuration > 0 && Date.now() >= savedStartedAt + savedDuration;
+
+    if (savedName !== "" && savedSession !== "" && savedHuntID === treasureHuntID && !hasExpired) {
         const resumeNameEl = document.getElementById("resumePlayerName");
         const resumeHuntEl = document.getElementById("resumeHuntName");
         if (resumeNameEl) resumeNameEl.textContent = savedName;
         if (resumeHuntEl) resumeHuntEl.textContent = huntNameParam;
         showView("resumeSessionCard");
     } else {
+        if (hasExpired && savedHuntID === treasureHuntID) {
+            clearSessionCookies();
+            setBanner("sessionBanner", "Your previous session for this hunt has expired. Enter a name to start a new game.", "info");
+        }
         showView("playerNameEntry");
     }
 }
