@@ -398,7 +398,7 @@ function buildScoreShareText() {
     const name = sanitizePlayerName(rawName, 24);
     const hunt = sanitizePlayerName(rawHunt, 40);
     const score = document.getElementById("playerScore")?.textContent || "0";
-    return `I just scored ${score} points as "${name}" in ${hunt} using Excellence Treasure Hunt! Try it: https://perfluorohexyloctane.github.io/Excellence/list.html @ExcellenceTHunt`;
+    return `I just scored ${score} points as "${name}" in ${hunt} using Excellence Treasure Hunt! Try it: https://perfluorohexyloctane.github.io/Excellence/index.html @ExcellenceTHunt`;
 }
 
 function shareScoreToTwitter() {

@@ -107,14 +107,38 @@ function openHistoryModal() {
             div.className = `history-item outcome-${item.outcome}`;
             const sign = item.scoreAdjustment > 0 ? `+${item.scoreAdjustment}` : `${item.scoreAdjustment}`;
             const timeStr = new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            div.innerHTML = `
-        <div class="history-item-top">
-          <strong>#${history.length - idx} • ${item.outcome.toUpperCase()} (${sign} pts)</strong>
-          <span style="font-size:0.8rem; color:#64748b;">${timeStr}</span>
-        </div>
-        <p style="margin:4px 0; font-size:0.9rem;">${item.questionText}</p>
-        <p style="margin:0; font-size:0.85rem; color:#475569;"><strong>Your Answer:</strong> ${item.answer}</p>
-      `;
+            const topRow = document.createElement("div");
+            topRow.className = "history-item-top";
+
+            const heading = document.createElement("strong");
+            heading.textContent = `#${history.length - idx} • ${item.outcome.toUpperCase()} (${sign} pts)`;
+
+            const timeSpan = document.createElement("span");
+            timeSpan.style.fontSize = "0.8rem";
+            timeSpan.style.color = "#64748b";
+            timeSpan.textContent = timeStr;
+
+            topRow.appendChild(heading);
+            topRow.appendChild(timeSpan);
+
+            const qPara = document.createElement("p");
+            qPara.style.margin = "4px 0";
+            qPara.style.fontSize = "0.9rem";
+            qPara.textContent = item.questionText;
+
+            const ansPara = document.createElement("p");
+            ansPara.style.margin = "0";
+            ansPara.style.fontSize = "0.85rem";
+            ansPara.style.color = "#475569";
+
+            const ansLabel = document.createElement("strong");
+            ansLabel.textContent = "Your Answer: ";
+            ansPara.appendChild(ansLabel);
+            ansPara.appendChild(document.createTextNode(item.answer));
+
+            div.appendChild(topRow);
+            div.appendChild(qPara);
+            div.appendChild(ansPara);
             listEl.appendChild(div);
         });
     }

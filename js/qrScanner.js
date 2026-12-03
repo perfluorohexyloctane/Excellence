@@ -57,7 +57,11 @@ function insertQrResultAsAnswer() {
         input.value = lastScannedContent;
     } else if (typeof selectChoice === "function") {
         const upper = lastScannedContent.toUpperCase();
-        const matchBtn = document.querySelector(`#dynamicAnswerInput .choice-btn[data-value="${upper}"], #dynamicAnswerInput .choice-btn[data-value="${lastScannedContent}"]`);
+        const choiceButtons = Array.from(document.querySelectorAll("#dynamicAnswerInput .choice-btn"));
+        const matchBtn = choiceButtons.find((btn) => {
+            const val = btn.dataset.value || "";
+            return val === lastScannedContent || val.toUpperCase() === upper;
+        });
         if (matchBtn) {
             selectChoice(matchBtn.dataset.value, matchBtn);
         }
