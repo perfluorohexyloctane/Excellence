@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing-Excellence Treasure Hunt</title>
+    <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+<main class="app-container">
+    <h1 class="page-title">Testing</h1>
+    <p class="page-subtitle">Testing for the excellence treasure hunt</p>
+    <section class="card">
+        <h2>Testing Notes</h2>
+        <p>Log of testing work</p>
+    </section>
+    <section class="card">
+        <h2>Unit Tests</h2>
+        <p>.</p>
+    </section>
+    <section class="card">
+        <h2>User acceptance test plan</h2>
+        <table class="leaderboard-table uat-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Feature</th>
+                <th>Steps</th>
+                <th>Expected Result</th>
+                <th>Actual Result</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>UAT-01</td>
+                <td>Hunt list</td>
+                <td>Open app.html</td>
+                <td> Available hunts appear as cards with name, description and duration</td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-02</td>
+                <td>Search</td>
+                <td>
+                    <ol>
+                        <li>Type part of a hunt name in the search box</li>
+                        <li>Type nonsense</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Matching hunts stay visble</li>
+                        <li>Nonsense shows "No matching treasure hunts found right now"</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-03</td>
+                <td>Starting hunt</td>
+                <td>
+                    <ol>
+                        <li>Pick a hunt</li>
+                        <li>Enter new name</li>
+                        <li>Press Start</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>First question appears</li>
+                        <li>Score is 0</li>
+                        <li> Progress shows question 1</li>
+                        <li>Timer counts down or is Untimed</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="card">
+        <h2>Usability assessment (Nielsens 10 Heuristics)</h2>
+        <p>.</p>
+    </section>
+</main>
+</body>
+</html>
