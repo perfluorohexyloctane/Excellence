@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
-<main class="app-container">
+<main class="app-container" style="max-width: 1000px;">
     <h1 class="page-title">Testing</h1>
     <p class="page-subtitle">Testing for the excellence treasure hunt</p>
     <section class="card">
@@ -20,6 +20,7 @@
     </section>
     <section class="card">
         <h2>User acceptance test plan</h2>
+        <div style="overflow: auto;">
         <table class="leaderboard-table uat-table">
             <thead>
             <tr>
@@ -35,8 +36,16 @@
             <tr>
                 <td>UAT-01</td>
                 <td>Hunt list</td>
-                <td>Open app.html</td>
-                <td> Available hunts appear as cards with name, description and duration</td>
+                <td>
+                    <ol>
+                        <li>Open app.html</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Available hunts appear as cards with name, description and duration</li>
+                    </ul>
+                </td>
                 <td>Not Run</td>
                 <td>Pending</td>
             </tr>
@@ -81,8 +90,49 @@
                 <td>Not Run</td>
                 <td>Pending</td>
             </tr>
+
+            <tr>
+                <td>UAT-04</td>
+                <td>Empty name</td>
+                <td>
+                    <ol>
+                        <li>Pick a hunt</li>
+                        <li>Dont enter name</li>
+                        <li>Press start</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Hunt doesnt start</li>
+                        <li>Asks you to enter a name</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-05</td>
+                <td>Duplicate name</td>
+                <td>
+                    <ol>
+                        <li>Pick a hunt</li>
+                        <li>Enter a used name</li>
+                        <li>Press Start</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Hunt doesnt start</li>
+                        <li>Asks you to enter a new name</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
             </tbody>
         </table>
+        </div>
     </section>
     <section class="card">
         <h2>Usability assessment (Nielsens 10 Heuristics)</h2>
