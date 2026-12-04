@@ -15,12 +15,15 @@
     --accent-danger: #b91c1c;
     --accent-warning: #b45309;
     --border-color: #dbe3ee;
+    --ink-border: #17212b;
     --radius-sm: 8px;
     --radius-md: 14px;
     --radius-lg: 20px;
     --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
     --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-serif: Georgia, "Times New Roman", serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* Include padding and border inside element width/height calculations */
