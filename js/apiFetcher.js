@@ -8,6 +8,9 @@ let currentQuestion = null;
 let selectedChoiceAnswer = "";
 let playerName = "";
 let timerIntervalId = null;
+let isStartingSession = false;
+let isSubmittingAnswer = false;
+let isSkippingQuestion = false;
 
 // Parse query parameters passed in the URL (e.g. start.html?uuid=...&name=...&duration=...)
 const params = new URLSearchParams(location.search);
@@ -225,6 +228,7 @@ function fetchLiveScore() {
 }
 
 function skipCurrentQuestion() {
+    if (isSkippingQuestion || isSubmittingAnswer) return;
     if (!canBeSkipped) {
         setBanner("resultMessage", "This question cannot be skipped.", "error");
         return;
@@ -235,6 +239,12 @@ function skipCurrentQuestion() {
     if (!confirm(`Skip this question? (${penalty} points)`)) {
         return;
     }
+
+    const skipBtn = document.getElementById("skipBtn");
+    const submitBtn = document.getElementById("submitAnswerBtn");
+    isSkippingQuestion = true;
+    if (skipBtn) skipBtn.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
 
     const skipURL = `${API_BASE}/skip?session=${encodeURIComponent(sessionID)}`;
     fetch(skipURL)
@@ -258,7 +268,6 @@ function skipCurrentQuestion() {
                     location.href = "leaderboard.html";
                     return;
                 }
-                fetchLiveScore();
                 fetchQuestion();
             } else {
                 const errorText = (skipData.errorMessages || ["Unable to skip."]).join(", ");
@@ -271,6 +280,11 @@ function skipCurrentQuestion() {
         })
         .catch((error) => {
             setBanner("resultMessage", `Could not skip question: ${error.message}`, "error");
+        })
+        .finally(() => {
+            isSkippingQuestion = false;
+            if (skipBtn) skipBtn.disabled = false;
+            if (submitBtn) submitBtn.disabled = false;
         });
 }
 
@@ -346,6 +360,8 @@ function fetchQuestion() {
 
 //Submits the user's typed answer to the /answer endpoint and handles feedback, progression to the next question, or redirection on hunt completion/timeout
 async function submitUserAnswer() {
+    if (isSubmittingAnswer || isSkippingQuestion) return;
+
     const input = document.getElementById("userAnswer");
     const answer = (input ? input.value : selectedChoiceAnswer).trim();
 
@@ -355,59 +371,74 @@ async function submitUserAnswer() {
         return;
     }
 
-    // Force-update player GPS location right before answering a location-sensitive question
-    if (currentQuestion && currentQuestion.requiresLocation && typeof updateServerLocation === "function") {
-        setBanner("resultMessage", "Syncing your GPS location before checking answer...", "info");
-        const locRes = await updateServerLocation(sessionID, `Q${(currentQuestion.currentQuestionIndex || 0) + 1} Answer`);
-        if (!locRes.ok) {
-            setBanner("resultMessage", `Warning: ${locRes.message} Submitting answer anyway...`, "info");
-        }
+    const submitBtn = document.getElementById("submitAnswerBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const originalBtnText = submitBtn ? submitBtn.textContent : "Submit Answer";
+    isSubmittingAnswer = true;
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
     }
+    if (skipBtn) skipBtn.disabled = true;
 
-    const answerURL = `${API_BASE}/answer?session=${encodeURIComponent(sessionID)}&answer=${encodeURIComponent(answer)}`;
-    fetch(answerURL)
-        .then((response) => {
-            if (!response.ok) throw new Error(`Answer API error (${response.status})`);
-            return response.json();
-        })
-        .then((answerData) => {
-            if (answerData.status === "OK") {
-                // Show API feedback ("success" if correct, "error" if incorrect)
-                if (typeof recordHistoryEntry === "function" && currentQuestion) {
-                    recordHistoryEntry(sessionID, {
-                        questionText: currentQuestion.questionText,
-                        answer: answer,
-                        outcome: answerData.correct ? "correct" : "wrong",
-                        scoreAdjustment: answerData.scoreAdjustment || 0,
-                        requiresLocation: currentQuestion.requiresLocation
-                    });
-                }
-                setBanner("resultMessage", answerData.message, answerData.correct ? "success" : "error");
-
-                // Redirect if this answer finished the treasure hunt
-                if (answerData.completed) {
-                    location.href = "leaderboard.html";
-                    return;
-                }
-                // On a correct answer, clear the input field and load the next question
-                if (answerData.correct) {
-                    fetchQuestion();
-                } else {
-                    fetchLiveScore();
-                }
-            } else {
-                const errorText = (answerData.errorMessages || ["Unknown error"]).join(", ");
-                // Redirect to leaderboard if the session ended or timer expired mid-hunt
-                if (errorText.includes("Finished session") || errorText.includes("run out of time")) {
-                    location.href = "leaderboard.html";
-                    return;
-                }
-                setBanner("resultMessage", `Error: ${errorText}`, "error");
+    try {
+        // Force-update player GPS location right before answering a location-sensitive question
+        if (currentQuestion && currentQuestion.requiresLocation && typeof updateServerLocation === "function") {
+            setBanner("resultMessage", "Syncing your GPS location before checking answer...", "info");
+            const locRes = await updateServerLocation(sessionID, `Q${(currentQuestion.currentQuestionIndex || 0) + 1} Answer`);
+            if (!locRes.ok) {
+                setBanner("resultMessage", `Warning: ${locRes.message} Submitting answer anyway...`, "info");
             }
-        })
-        .catch((error) => {
-            setBanner("resultMessage", `Could not submit answer: ${error.message}`, "error");
-        });
+        }
+
+        const answerURL = `${API_BASE}/answer?session=${encodeURIComponent(sessionID)}&answer=${encodeURIComponent(answer)}`;
+        const response = await fetch(answerURL);
+        if (!response.ok) throw new Error(`Answer API error (${response.status})`);
+        const answerData = await response.json();
+
+        if (answerData.status === "OK") {
+            // Show API feedback ("success" if correct, "error" if incorrect)
+            if (typeof recordHistoryEntry === "function" && currentQuestion) {
+                recordHistoryEntry(sessionID, {
+                    questionText: currentQuestion.questionText,
+                    answer: answer,
+                    outcome: answerData.correct ? "correct" : "wrong",
+                    scoreAdjustment: answerData.scoreAdjustment || 0,
+                    requiresLocation: currentQuestion.requiresLocation
+                });
+            }
+            setBanner("resultMessage", answerData.message, answerData.correct ? "success" : "error");
+
+            // Redirect if this answer finished the treasure hunt
+            if (answerData.completed) {
+                location.href = "leaderboard.html";
+                return;
+            }
+            // On a correct answer, load the next question; otherwise refresh score
+            if (answerData.correct) {
+                fetchQuestion();
+            } else {
+                fetchLiveScore();
+            }
+        } else {
+            const errorText = (answerData.errorMessages || ["Unknown error"]).join(", ");
+            // Redirect to leaderboard if the session ended or timer expired mid-hunt
+            if (errorText.includes("Finished session") || errorText.includes("run out of time")) {
+                location.href = "leaderboard.html";
+                return;
+            }
+            setBanner("resultMessage", `Error: ${errorText}`, "error");
+        }
+    } catch (error) {
+        setBanner("resultMessage", `Could not submit answer: ${error.message}`, "error");
+    } finally {
+        isSubmittingAnswer = false;
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+        }
+        if (skipBtn) skipBtn.disabled = false;
+    }
 }
 
 function buildScoreShareText() {
@@ -566,6 +597,16 @@ function displayLeaderboard() {
 
 // Starts a brand-new session via the /start endpoint, saves session metadata to cookies for 7 days, switches to the question view, and loads the first question
 function createNewSession(name) {
+    if (isStartingSession) return;
+
+    const startBtn = document.getElementById("startBtn");
+    const originalBtnText = startBtn ? startBtn.textContent : "Start Treasure Hunt";
+    isStartingSession = true;
+    if (startBtn) {
+        startBtn.disabled = true;
+        startBtn.textContent = "Starting...";
+    }
+
     setBanner("sessionBanner", "", "");
     const startingURL = `${API_BASE}/start?player=${encodeURIComponent(name)}&app=${encodeURIComponent(appName)}&treasure-hunt-id=${encodeURIComponent(treasureHuntID)}`;
     fetch(startingURL)
@@ -584,6 +625,7 @@ function createNewSession(name) {
                 setCookie("treasureHuntID", treasureHuntID, 7);
                 setCookie("sessionStartedAt", String(Date.now()), 7);
                 setCookie("huntMaxDuration", String(huntDurationParam), 7);
+                setBanner("sessionBanner", "", "");
                 showView("answerContainer");
                 startHuntTimer();
                 if (typeof startPeriodicLocationUpdates === "function") startPeriodicLocationUpdates(sessionID);
@@ -598,6 +640,13 @@ function createNewSession(name) {
         .catch((error) => {
             setBanner("sessionBanner", `Network error starting session: ${error.message}`, "error");
             showView("playerNameEntry");
+        })
+        .finally(() => {
+            isStartingSession = false;
+            if (startBtn) {
+                startBtn.disabled = false;
+                startBtn.textContent = originalBtnText;
+            }
         });
 }
 
