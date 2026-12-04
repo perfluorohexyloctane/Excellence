@@ -1,7 +1,7 @@
 // Root service worker for Excellence Treasure Hunt
 // Placed at the root so it covers every page on GitHub Pages (not just /js/)
 
-const CACHE_NAME = "excellence-v3";
+const CACHE_NAME = "excellence";
 
 // Core files cached when the service worker installs
 const STATIC_ASSETS = [
@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
     "./start.html",
     "./leaderboard.html",
     "./notes.html",
+    "./test.html",
     "./css/theme.css",
     "./css/landing.css",
     "./css/leaflet.css",
@@ -43,28 +44,60 @@ self.addEventListener("install", (event) => {
     self.skipWaiting();
 });
 
-// Clean up older cache versions when the cache name changes
+// Clean up older cache versions when the cache name changes, then take control of open tabs
 self.addEventListener("activate", (event) => {
     event.waitUntil(
-        caches.keys().then((keys) => {
-            const oldKeys = keys.filter((key) => key !== CACHE_NAME);
-            return Promise.all(oldKeys.map((key) => caches.delete(key)));
-        })
+        caches.keys()
+            .then((keys) => {
+                const oldKeys = keys.filter((key) => key !== CACHE_NAME);
+                return Promise.all(oldKeys.map((key) => caches.delete(key)));
+            })
+            .then(() => self.clients.claim())
     );
-    self.clients.claim();
 });
 
-// Always fetch live CodeCyprus API calls from the network so questions and scores stay fresh
-// Serve static files from cache first, falling back to network
+// Let live API and third-party requests go straight to the network.
+// For same-origin app files, use network-first with cache fallback so updates show up immediately
+// when online, while still working offline from the cached copy.
 self.addEventListener("fetch", (event) => {
-    if (event.request.url.includes("codecyprus.org/th/")) {
-        event.respondWith(fetch(event.request));
+    if (event.request.method !== "GET") {
+        return;
+    }
+
+    const requestUrl = new URL(event.request.url);
+    if (requestUrl.origin !== self.location.origin || requestUrl.href.includes("codecyprus.org/th/")) {
         return;
     }
 
     event.respondWith(
-        caches.match(event.request).then((cached) => {
-            return cached || fetch(event.request);
-        })
+        fetch(event.request)
+            .then((networkResponse) => {
+                if (networkResponse && networkResponse.ok && networkResponse.type === "basic") {
+                    const copy = networkResponse.clone();
+                    caches.open(CACHE_NAME)
+                        .then((cache) => cache.put(event.request, copy))
+                        .catch(() => {});
+                }
+                return networkResponse;
+            })
+            .catch(async () => {
+                const cached =
+                    (await caches.match(event.request)) ||
+                    (await caches.match(event.request, { ignoreSearch: true }));
+                if (cached) {
+                    return cached;
+                }
+                if (event.request.mode === "navigate") {
+                    const fallbackPage = await caches.match("./index.html");
+                    if (fallbackPage) {
+                        return fallbackPage;
+                    }
+                }
+                return new Response("Offline", {
+                    status: 503,
+                    statusText: "Offline",
+                    headers: { "Content-Type": "text/plain" }
+                });
+            })
     );
 });
