@@ -62,11 +62,17 @@
 
     <section class="card" id="leaderboard" style="display: none;">
         <h2 style="margin: 0 0 8px; font-size: 1.15rem;">Top Players</h2>
+        <p id="leaderboardCountInfo" style="margin: 0 0 8px; font-size: 0.88rem; color: var(--text-secondary);"></p>
         <div style="overflow-x: auto;">
             <table id="usersTable" class="leaderboard-table">
                 <thead id="usersTableHeader"></thead>
                 <tbody id="usersTableBody"></tbody>
             </table>
+        </div>
+        <!-- Load 10 players at a time so long leaderboards stay fast on mobile -->
+        <div id="leaderboardPagination" class="action-row" style="display: none; margin-top: 12px;">
+            <button type="button" id="loadMorePlayersBtn" class="btn btn-secondary" onclick="loadMoreLeaderboardRows()">Load More (+10)</button>
+            <button type="button" id="showAllPlayersBtn" class="btn btn-secondary" onclick="showAllLeaderboardRows()">Show All</button>
         </div>
     </section>
 </main>

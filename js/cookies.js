@@ -11,7 +11,12 @@ function getCookie(cname) {
     for (let i = 0; i < ca.length; i++) {
         let c = ca[i].trim();
         if (c.indexOf(name) === 0) {
-            return decodeURIComponent(c.substring(name.length));
+            const raw = c.substring(name.length);
+            try {
+                return decodeURIComponent(raw);
+            } catch (_) {
+                return raw;
+            }
         }
     }
     return "";

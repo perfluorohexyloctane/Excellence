@@ -478,7 +478,8 @@ function sanitizePlayerName(rawName, maxLen = 24) {
 
     let cleaned = rawName
         // Remove ASCII control chars and invisible/bidi override characters
-        .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
+        .replace(/[\u0000-\u001F\u007F\u0085\u200B-\u200F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, " ")
+        .replace(/\s+/g, " ")
         .trim();
 
     // Collapse stacked combining marks (Zalgo) to at most 1 per character
@@ -493,19 +494,110 @@ function sanitizePlayerName(rawName, maxLen = 24) {
     return chars.length > maxLen ? `${chars.slice(0, maxLen).join("")}…` : cleaned;
 }
 
-// Populates leaderboard.html with the top 20 sorted players and the current player's score
-function displayLeaderboard() {
-    // Fall back to the saved cookie if sessionID isn't already in memory
-    const activeSession = sessionID || getCookie("sessionID");
+// Leaderboard pagination state (shows 10 players at a time)
+let allLeaderboardUsers = [];
+let leaderboardVisibleCount = 10;
+const LEADERBOARD_PAGE_SIZE = 10;
+
+// Renders the currently visible slice of leaderboard rows and updates the Load More button
+function renderLeaderboardPage() {
     const activePlayer = getCookie("playerName");
-    if (!activeSession) {
-        setBanner("sessionBanner", "No active session found. Start a treasure hunt first.", "error");
+    const cleanActivePlayer = activePlayer ? sanitizePlayerName(activePlayer) : "";
+    const tableHeader = document.getElementById("usersTableHeader");
+    const tableBody = document.getElementById("usersTableBody");
+    const countInfo = document.getElementById("leaderboardCountInfo");
+    const paginationBar = document.getElementById("leaderboardPagination");
+    const loadMoreBtn = document.getElementById("loadMorePlayersBtn");
+    if (!tableHeader || !tableBody) return;
+
+    tableHeader.innerHTML = "";
+    tableBody.innerHTML = "";
+
+    const headerRow = document.createElement("tr");
+    ["Rank", "Player", "Score", "Completed"].forEach((label) => {
+        const th = document.createElement("th");
+        th.innerText = label;
+        headerRow.appendChild(th);
+    });
+    tableHeader.appendChild(headerRow);
+
+    const visibleSlice = allLeaderboardUsers.slice(0, leaderboardVisibleCount);
+    visibleSlice.forEach((user, idx) => {
+        const cleanPlayer = sanitizePlayerName(user.player);
+        const row = document.createElement("tr");
+        if (cleanActivePlayer && cleanPlayer === cleanActivePlayer) {
+            row.className = "current-player-row";
+        }
+
+        const rankCell = document.createElement("td");
+        const rankPill = document.createElement("span");
+        rankPill.className = `rank-pill ${idx < 3 ? `rank-${idx + 1}` : ""}`.trim();
+        rankPill.textContent = `#${idx + 1}`;
+        rankCell.appendChild(rankPill);
+        row.appendChild(rankCell);
+
+        const dateText = user.completionTime
+            ? new Date(user.completionTime).toLocaleDateString()
+            : "In progress";
+
+        [cleanPlayer, user.score, dateText].forEach((val, colIdx) => {
+            const td = document.createElement("td");
+            if (colIdx === 0) td.className = "player-name-cell";
+            td.textContent = val;
+            row.appendChild(td);
+        });
+        tableBody.appendChild(row);
+    });
+
+    if (countInfo) {
+        countInfo.textContent = `Showing ${visibleSlice.length} of ${allLeaderboardUsers.length} player${allLeaderboardUsers.length === 1 ? "" : "s"}.`;
+    }
+
+    const remaining = allLeaderboardUsers.length - visibleSlice.length;
+    if (paginationBar) {
+        paginationBar.style.display = remaining > 0 ? "flex" : "none";
+    }
+    if (loadMoreBtn && remaining > 0) {
+        const nextBatch = Math.min(LEADERBOARD_PAGE_SIZE, remaining);
+        loadMoreBtn.textContent = `Load More (+${nextBatch})`;
+    }
+}
+
+// Show the next 10 players in the leaderboard table
+function loadMoreLeaderboardRows() {
+    leaderboardVisibleCount += LEADERBOARD_PAGE_SIZE;
+    renderLeaderboardPage();
+}
+
+// Expand the table to show every player at once
+function showAllLeaderboardRows() {
+    leaderboardVisibleCount = allLeaderboardUsers.length;
+    renderLeaderboardPage();
+}
+
+// Fetches the full sorted leaderboard (strictly honours ?uuid= from the hunt menu instead of forcing cookie session)
+function displayLeaderboard() {
+    const urlUuid = new URLSearchParams(location.search).get("uuid");
+    const cookieSession = sessionID || getCookie("sessionID");
+    const cookieHuntId = getCookie("treasureHuntID");
+
+    // Only treat the saved cookie session as active for THIS leaderboard if no ?uuid= was passed,
+    // or if the ?uuid= matches the hunt the player is currently playing.
+    const matchesSavedHunt = cookieSession && (!urlUuid || urlUuid === cookieHuntId);
+    const activeSession = matchesSavedHunt ? cookieSession : "";
+    const targetHuntUuid = urlUuid || cookieHuntId;
+
+    if (!activeSession && !targetHuntUuid) {
+        setBanner("sessionBanner", "No active session or hunt selected. Pick a hunt first.", "error");
         return;
     }
 
-    // Render earned badges on leaderboard
     const badgesEl = document.getElementById("leaderboardBadges");
-    if (badgesEl && typeof loadBadges === "function") {
+    const scoreEl = document.getElementById("playerScore");
+    const playerEl = document.getElementById("scorePlayerName");
+    const statusEl = document.getElementById("huntStatusVal");
+
+    if (activeSession && badgesEl && typeof loadBadges === "function") {
         const badges = loadBadges(activeSession);
         badgesEl.innerHTML = "";
         badges.forEach((b) => {
@@ -514,85 +606,50 @@ function displayLeaderboard() {
             span.textContent = `★ ${b.title}`;
             badgesEl.appendChild(span);
         });
+    } else {
+        // Viewing a different hunt's leaderboard from the menu — don't show another hunt's score/badges
+        if (badgesEl) badgesEl.innerHTML = "";
+        if (playerEl) playerEl.textContent = "Spectator";
+        if (scoreEl) scoreEl.textContent = "-";
+        if (statusEl) statusEl.textContent = "Viewing";
     }
 
-    const leaderboardURL = `${API_BASE}/leaderboard?session=${encodeURIComponent(activeSession)}&sorted&limit=25`;
-    const scoreURL = `${API_BASE}/score?session=${encodeURIComponent(activeSession)}`;
+    // Always query by treasure-hunt-id when ?uuid= is specified so we show the exact hunt clicked
+    const leaderboardURL = urlUuid
+        ? `${API_BASE}/leaderboard?treasure-hunt-id=${encodeURIComponent(urlUuid)}&sorted`
+        : `${API_BASE}/leaderboard?session=${encodeURIComponent(activeSession)}&sorted`;
 
-    // 1. Fetch and render the sorted leaderboard table
     fetch(leaderboardURL)
-        .then((response) => response.json())
-        .then((leaderboardData) => {
-            if (leaderboardData.status === "OK") {
-                document.getElementById("leaderboardHeader").innerText = leaderboardData.treasureHuntName || "Leaderboard";
+        .then((res) => res.json())
+        .then((data) => {
+            if (data.status === "OK") {
+                document.getElementById("leaderboardHeader").innerText = data.treasureHuntName || "Leaderboard";
                 document.getElementById("leaderboard").style.display = "block";
-                const users = leaderboardData.leaderboard || [];
-                const tableHeader = document.getElementById("usersTableHeader");
-                const tableBody = document.getElementById("usersTableBody");
-                tableHeader.innerHTML = "";
-                tableBody.innerHTML = "";
-
-
-                // Build table header row
-                const headerRow = document.createElement("tr");
-                ["Rank", "Player", "Score", "Completed"].forEach((headData) => {
-                    const header = document.createElement("th");
-                    header.innerText = headData;
-                    headerRow.appendChild(header);
-                });
-                tableHeader.appendChild(headerRow);
-
-                const cleanActivePlayer = activePlayer ? sanitizePlayerName(activePlayer) : "";
-
-                // Build a row for each player entry
-                users.forEach((user, idx) => {
-                    const cleanPlayer = sanitizePlayerName(user.player);
-                    const row = document.createElement("tr");
-                    if (cleanActivePlayer && cleanPlayer === cleanActivePlayer) {
-                        row.className = "current-player-row";
-                    }
-
-                    const rankCell = document.createElement("td");
-                    const rankPill = document.createElement("span");
-                    rankPill.className = `rank-pill ${idx < 3 ? `rank-${idx + 1}` : ""}`.trim();
-                    rankPill.textContent = `#${idx + 1}`;
-                    rankCell.appendChild(rankPill);
-                    row.appendChild(rankCell);
-
-                    const formattedTime = user.completionTime
-                        ? new Date(user.completionTime).toLocaleDateString()
-                        : "In progress";
-
-                    [cleanPlayer, user.score, formattedTime].forEach((text, colIdx) => {
-                        const cell = document.createElement("td");
-                        if (colIdx === 0) cell.className = "player-name-cell";
-                        cell.textContent = text;
-                        row.appendChild(cell);
-                    });
-                    tableBody.appendChild(row);
-                });
+                allLeaderboardUsers = data.leaderboard || [];
+                leaderboardVisibleCount = LEADERBOARD_PAGE_SIZE;
+                renderLeaderboardPage();
+            } else {
+                setBanner("sessionBanner", (data.errorMessages || ["Could not load leaderboard."]).join(" "), "error");
             }
         })
         .catch(() => {
             setBanner("sessionBanner", "Could not load leaderboard from server.", "error");
         });
 
-    // 2. Fetch and display the current player's individual score and name
-    fetch(scoreURL)
-        .then((response) => response.json())
-        .then((scoreData) => {
-            if (scoreData.status === "OK") {
-                const scoreEl = document.getElementById("playerScore");
-                const playerEl = document.getElementById("scorePlayerName");
-                const statusEl = document.getElementById("huntStatusVal");
-                if (scoreEl) scoreEl.textContent = scoreData.score;
-                if (playerEl && scoreData.player) {
-                    playerEl.textContent = sanitizePlayerName(scoreData.player);
+    if (activeSession) {
+        fetch(`${API_BASE}/score?session=${encodeURIComponent(activeSession)}`)
+            .then((res) => res.json())
+            .then((scoreData) => {
+                if (scoreData.status === "OK") {
+                    if (scoreEl) scoreEl.textContent = scoreData.score;
+                    if (playerEl && scoreData.player) {
+                        playerEl.textContent = sanitizePlayerName(scoreData.player);
+                    }
+                    if (statusEl) statusEl.textContent = (scoreData.completed || scoreData.finished) ? "Finished" : "Active";
                 }
-                if (statusEl) statusEl.textContent = scoreData.completed || scoreData.finished ? "Finished" : "Active";
-            }
-        })
-        .catch(() => {});
+            })
+            .catch(() => {});
+    }
 }
 
 // Starts a brand-new session via the /start endpoint, saves session metadata to cookies for 7 days, switches to the question view, and loads the first question

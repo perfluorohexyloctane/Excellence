@@ -67,7 +67,9 @@ function updateServerLocation(sessionId, label) {
                     .then((r) => r.json())
                     .then((data) => {
                         if (data.status === "OK") {
-                            setGpsBadge(`GPS Synced (${lat.toFixed(3)}, ${lng.toFixed(3)})`, "badge-resume");
+                            // CodeCyprus ignores location updates sent within 30 seconds of the previous one
+                            const wasThrottled = (data.message || "").toLowerCase().includes("ignored update");
+                            setGpsBadge(wasThrottled ? "GPS Cached (<30s cooldown)" : `GPS Synced (${lat.toFixed(3)}, ${lng.toFixed(3)})`, "badge-resume");
                             resolve({ ok: true, lat, lng, message: data.message || "Location updated." });
                         } else {
                             const msg = (data.errorMessages || ["Location update rejected."]).join(" ");
