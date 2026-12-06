@@ -16,7 +16,20 @@
     </section>
     <section class="card">
         <h2>Unit Tests</h2>
-        <p>.</p>
+        <table class="leaderboard-table">
+            <thead>
+            <tr>
+                <th>Function</th>
+                <th>Input</th>
+                <th>Expected</th>
+                <th>Actual</th>
+                <th>Result</th>
+            </tr>
+            </thead>
+            <tbody id="UnitTestBody">
+
+            </tbody>
+        </table>
     </section>
     <section class="card">
         <h2>User acceptance test plan</h2>
@@ -130,6 +143,259 @@
                 <td>Not Run</td>
                 <td>Pending</td>
             </tr>
+
+            <tr>
+                <td>UAT-06</td>
+                <td>Correct answer</td>
+                <td>
+                    <ol>
+                        <li>Start a hunt</li>
+                        <li>Answer correctly</li>
+                        <li>Press submit answer</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Green message (well done) appears</li>
+                        <li>Score goes up</li>
+                        <li>Next question loads</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+            <tr>
+                <td>UAT-07</td>
+                <td>Wrong answer</td>
+                <td>
+                    <ol>
+                        <li>Start a hunt</li>
+                        <li>Answer incorrectly</li>
+                        <li>Press submit answer</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Red message (wrong answer) appears</li>
+                        <li>Score goes down</li>
+                        <li>Question stays</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-08</td>
+                <td>Answer type</td>
+                <td>
+                    <ol>
+                        <li>Start a hunt</li>
+                        <li>On integer question type letter</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Letters cant be typed</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-09</td>
+                <td>Skip</td>
+                <td>
+                    <ol>
+                        <li>Press skip on skippable question</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Asks if you want to skip and shows penalty</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-10</td>
+                <td>Resume</td>
+                <td>
+                    <ol>
+                        <li>Mid-hunt close tab</li>
+                        <li>Re-open same hunt</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Unfinished hunt found with resume or start new hunt</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-11</td>
+                <td>Timer</td>
+                <td>
+                    <ol>
+                        <li>Let time hit 0</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Brings you to leaderboard</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-12</td>
+                <td>Qr Scan</td>
+                <td>
+                    <ol>
+                        <li>Press qr scan</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>camera opens</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-13</td>
+                <td>Qr Scan denied</td>
+                <td>
+                    <ol>
+                        <li>Press qr scan</li>
+                        <li>Deny camera access</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Error Appears</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-14</td>
+                <td>Location</td>
+                <td>
+                    <ol>
+                        <li>Reach a question that needs location</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Location badge shows</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-15</td>
+                <td>Path Map</td>
+                <td>
+                    <ol>
+                        <li>Mid-hunt press path map</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Map opens</li>
+                        <li>Shows your path</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-16</td>
+                <td>History</td>
+                <td>
+                    <ol>
+                        <li>Mid-hunt press history</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Shows past questions</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-17</td>
+                <td>Finish Hunt</td>
+                <td>
+                    <ol>
+                        <li>Answer last question</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Takes you to leaderboard</li>
+                        <li>Shows name</li>
+                        <li>Shows score</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-18</td>
+                <td>Offline</td>
+                <td>
+                    <ol>
+                        <li>Turn off internet</li>
+                        <li>Open the play page</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>Error saying it cant reach server</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
+            <tr>
+                <td>UAT-19</td>
+                <td>Install App</td>
+                <td>
+                    <ol>
+                        <li>On phone install the app</li>
+                    </ol>
+                </td>
+                <td>
+                    <ul>
+                        <li>App installs and works</li>
+                    </ul>
+                </td>
+                <td>Not Run</td>
+                <td>Pending</td>
+            </tr>
+
             </tbody>
         </table>
         </div>
