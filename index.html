@@ -3,13 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Excellence Treasure Hunt — Mobile GPS &amp; QR Client</title>
-  <!-- PWA manifest, theme colour, and home-screen icons -->
+  <title>Excellence Treasure Hunt | Mobile GPS &amp; QR Web App</title>
+  <meta name="description" content="Play live UCLan Cyprus & CodeCyprus treasure hunts with Excellence: mobile-first PWA with GPS trail mapping, built-in QR scanner, and real-time leaderboards.">
+  <meta name="keywords" content="Excellence Treasure Hunt, CodeCyprus, UCLan Cyprus, CO1034, mobile treasure hunt PWA, QR code scavenger hunt, GPS quiz game">
+  <link rel="canonical" href="https://perfluorohexyloctane.github.io/Excellence/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Excellence Treasure Hunt — Mobile GPS &amp; QR Adventure">
+  <meta property="og:description" content="Explore campus clues, scan QR codes, map your GPS path, and compete live on the CodeCyprus Treasure Hunt leaderboard.">
+  <meta property="og:url" content="https://perfluorohexyloctane.github.io/Excellence/">
+  <meta property="og:image" content="https://perfluorohexyloctane.github.io/Excellence/icons/icon-512.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@ExcellenceTHunt">
+  <!-- Structured data so search engines recognize this as a WebApplication -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Excellence Treasure Hunt",
+      "url": "https://perfluorohexyloctane.github.io/Excellence/",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any (HTML5 Mobile & Desktop PWA)",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+    }
+  </script>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#17212b">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <!-- Shared theme + landing styles -->
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/landing.css">
   <!-- Google tag (gtag.js) -->
@@ -22,7 +42,6 @@
   </script>
 </head>
 <body>
-<!-- Sticky top navigation bar -->
 <header class="topbar">
   <a class="topbar-brand" href="index.html">Excellence Treasure Hunt</a>
   <nav class="topbar-nav" aria-label="Main navigation">
@@ -35,7 +54,6 @@
 </header>
 
 <main>
-  <!-- Asymmetric editorial split hero -->
   <section class="landing-hero">
     <div class="landing-hero-grid">
       <div>
@@ -48,11 +66,10 @@
         <div class="hero-actions">
           <a href="app.html" class="btn btn-primary">Launch Treasure Hunt</a>
           <button type="button" id="pwaInstallBtn" class="btn btn-secondary" style="display: none;" onclick="installExcellencePWA()">Install as App</button>
-          <a href="notes.html" class="btn btn-secondary">Project Notes</a>
+          <a href="test.html" class="btn btn-secondary">QA &amp; Unit Tests</a>
         </div>
       </div>
 
-      <!-- Field Pass quick-spec card -->
       <aside class="hero-field-card" aria-label="Application overview">
         <div class="hero-icon-row">
           <img src="icons/icon-192.png" alt="Excellence Treasure Hunt logo" class="hero-icon">
@@ -71,20 +88,112 @@
     </div>
   </section>
 
-  <!-- Existing X / Twitter feed embed (keeping this until remaining sections are built, and then I'll add the other socials) -->
-  <section class="landing-section">
-    <div class="card" style="max-width: 560px; margin: 0 auto;">
-      <h2 style="margin-top: 0; font-size: 1.25rem;">Latest Update on X</h2>
+  <section class="landing-section" aria-labelledby="featuresHeading">
+    <h2 id="featuresHeading" class="section-heading">Built for Real-World Campus Hunts</h2>
+    <p class="section-subheading">Designed for outdoor readability, quick one-handed play, and reliable API handling.</p>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <span class="feature-tag">UI / Validation</span>
+        <h3>Smart Dynamic Inputs</h3>
+        <p>Switches automatically between Multiple-Choice buttons, True/False toggles, Integer/Decimal keypads, and Text fields.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-tag">Geolocation</span>
+        <h3>Live GPS &amp; Trail Map</h3>
+        <p>Syncs coordinates periodically and before location-sensitive clues, plotting every checkpoint on a self-hosted Leaflet map.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-tag">Camera Sensor</span>
+        <h3>Built-in QR Code Scanner</h3>
+        <p>Scan physical QR clues with front/rear camera switching, opening links or inserting text straight into your answer.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-tag">Persistence</span>
+        <h3>Session Resume &amp; Answer Log</h3>
+        <p>Cookies keep active hunts resumable if you leave mid-game, alongside a local answer history and milestone badges.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-tag">Outdoor UX</span>
+        <h3>Cyprus Sunlight Mode</h3>
+        <p>Flip to high-contrast black-on-white mode in one tap when playing outside under bright glare.</p>
+      </article>
+      <article class="feature-card">
+        <span class="feature-tag">Offline Shell</span>
+        <h3>Installable PWA</h3>
+        <p>Self-hosted libraries (Leaflet, Marked, Instascan) and a root service worker keep the app fast while keeping live quiz calls fresh.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="landing-section" aria-labelledby="howHeading">
+    <h2 id="howHeading" class="section-heading">How It Works</h2>
+    <p class="section-subheading">Jump into any active CodeCyprus hunt in seconds.</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3 style="margin: 0 0 6px;">Pick a Treasure Hunt</h3>
+        <p style="margin: 0; color: var(--text-secondary);">Open <a href="app.html">Play</a>, browse active or past hunts, and enter your player name.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3 style="margin: 0 0 6px;">Explore &amp; Solve Clues</h3>
+        <p style="margin: 0; color: var(--text-secondary);">Follow GPS checkpoints, scan QR codes, and answer before the timer runs out.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3 style="margin: 0 0 6px;">Share Your Score</h3>
+        <p style="margin: 0; color: var(--text-secondary);">Check your rank on the paginated leaderboard, view badges, and share your result.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-section" aria-labelledby="marketingHeading">
+    <h2 id="marketingHeading" class="section-heading">Digital Marketing &amp; Community</h2>
+    <p class="section-subheading">Follow our devlogs and demos across 5 platforms. Traffic is tracked with Google Analytics (GA4).</p>
+    <div class="social-grid">
+      <a class="social-card" href="https://www.youtube.com/@ExcellenceTreasureHunt" target="_blank" rel="noopener noreferrer"><strong>YouTube</strong><span>@ExcellenceTreasureHunt</span></a>
+      <a class="social-card" href="https://www.instagram.com/excellence_treasure_hunt/" target="_blank" rel="noopener noreferrer"><strong>Instagram</strong><span>@Excellence_Treasure_Hunt</span></a>
+      <a class="social-card" href="https://www.tiktok.com/@excellence_treasure_hunt" target="_blank" rel="noopener noreferrer"><strong>TikTok</strong><span>@Excellence_Treasure_Hunt</span></a>
+      <a class="social-card" href="https://www.reddit.com/user/ExcellenceTHunt/" target="_blank" rel="noopener noreferrer"><strong>Reddit</strong><span>u/ExcellenceTHunt</span></a>
+      <a class="social-card" href="https://x.com/ExcellenceTHunt" target="_blank" rel="noopener noreferrer"><strong>X / Twitter</strong><span>@ExcellenceTHunt</span></a>
+    </div>
+
+    <div class="card" style="max-width: 560px;">
+      <h3 style="margin-top: 0;">Latest Update on X</h3>
       <blockquote class="twitter-tweet">
         <p lang="en" dir="ltr">Welcome to Excellence Treasure Hunt!</p>&mdash; Excellence Treasure Hunt (@ExcellenceTHunt)
-        <a href="https://x.com/ExcellenceTHunt/status/2114693171867189511?ref_src=twsrc%5Etfw">October 26, 2026</a>
+        <a href="https://x.com/ExcellenceTHunt/status/2129244416816586930?ref_src=twsrc%5Etfw">December 5, 2026</a>
       </blockquote>
       <script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
     </div>
   </section>
+
+  <section class="landing-section" aria-labelledby="teamHeading">
+    <h2 id="teamHeading" class="section-heading">Meet Team Excellence</h2>
+    <p class="section-subheading">Built by 2nd-year Computing students at UCLan Cyprus for CO1034 — The Computing Challenge.</p>
+    <div class="team-grid">
+      <article class="team-card">
+        <div class="team-avatar" aria-hidden="true">LT</div>
+        <h3 style="margin: 0 0 4px;">Lucas Theophanous</h3>
+        <p style="margin: 0 0 8px; font-weight: 700; color: var(--accent-primary);">Lead Developer, Marketing &amp; SEO</p>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-secondary);">Landing page, custom theme &amp; Sunlight/Dark modes, leaderboard pagination, 5-channel social campaign, SEO &amp; analytics, and PWA setup.</p>
+      </article>
+      <article class="team-card">
+        <div class="team-avatar" aria-hidden="true">NP</div>
+        <h3 style="margin: 0 0 4px;">Nicolas John Papadopoulos</h3>
+        <p style="margin: 0 0 8px; font-weight: 700; color: var(--accent-primary);">Testing &amp; QA Lead</p>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-secondary);">Unit testing harness, User Acceptance Testing plan, and Nielsen Heuristic evaluation.</p>
+      </article>
+      <article class="team-card">
+        <div class="team-avatar" aria-hidden="true">AK</div>
+        <h3 style="margin: 0 0 4px;">Antreas Kalli</h3>
+        <p style="margin: 0 0 8px; font-weight: 700; color: var(--accent-primary);">API &amp; Core Gameplay Developer</p>
+        <p style="margin: 0; font-size: 0.92rem; color: var(--text-secondary);">CodeCyprus API client, double-submit protection, cookie/SW network-first fixes, self-hosted libraries &amp; attribution, theme root fixes, and Markdown notes viewer.</p>
+      </article>
+    </div>
+  </section>
 </main>
 
-<!-- Global footer -->
 <footer class="site-footer">
   <p style="margin: 0 0 10px;"><strong>Excellence Treasure Hunt</strong> &bull; UCLan Cyprus CO1034</p>
   <p style="margin: 0;">
