@@ -7,11 +7,14 @@ const THEME_MODES = ["standard", "sunlight", "dark"];
 // Apply the chosen theme class to the page body and update the navbar toggle button
 function applyThemeMode(mode) {
     const validMode = THEME_MODES.includes(mode) ? mode : "standard";
+    document.documentElement.classList.remove("sunlight-mode", "dark-mode");
     document.body.classList.remove("sunlight-mode", "dark-mode");
 
     if (validMode === "sunlight") {
+        document.documentElement.classList.add("sunlight-mode");
         document.body.classList.add("sunlight-mode");
     } else if (validMode === "dark") {
+        document.documentElement.classList.add("dark-mode");
         document.body.classList.add("dark-mode");
     }
 

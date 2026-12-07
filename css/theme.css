@@ -683,6 +683,7 @@ a {
 }
 
 /* High-contrast Sunlight Mode for outdoor readability */
+html.sunlight-mode,
 body.sunlight-mode {
     --bg-page: #ffffff;
     --bg-card: #ffffff;
@@ -708,6 +709,7 @@ body.sunlight-mode .topbar {
 }
 
 /* Dark Mode for evening play and low-glare reading */
+html.dark-mode,
 body.dark-mode {
     --bg-page: #0f1722;
     --bg-card: #16202e;
