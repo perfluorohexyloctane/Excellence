@@ -63,7 +63,8 @@ function renderHunts(hunts) {
 
     const savedHuntId = typeof getCookie === "function" ? getCookie("treasureHuntID") : "";
     const savedSession = typeof getCookie === "function" ? getCookie("sessionID") : "";
-    const sessionStillActive = savedSession !== "" && !isSavedSessionExpired();
+    const savedCompleted = typeof getCookie === "function" && getCookie("sessionCompleted") === "1";
+    const sessionStillActive = savedSession !== "" && !isSavedSessionExpired() && !savedCompleted;
     const now = Date.now();
 
     hunts.forEach((hunt) => {
@@ -109,6 +110,11 @@ function renderHunts(hunts) {
             resumeBadge.className = "badge badge-resume";
             resumeBadge.textContent = "Session In Progress";
             badges.appendChild(resumeBadge);
+        } else if (savedCompleted && savedSession !== "" && savedHuntId === hunt.uuid) {
+            const completedBadge = document.createElement("span");
+            completedBadge.className = "badge badge-prize";
+            completedBadge.textContent = "Session Complete";
+            badges.appendChild(completedBadge);
         }
 
         // Action buttons: Play/Resume and direct Leaderboard link (works even without an active session)
@@ -120,7 +126,11 @@ function renderHunts(hunts) {
             const playLink = document.createElement("a");
             playLink.className = "btn btn-primary";
             playLink.href = `start.html?uuid=${encodeURIComponent(hunt.uuid)}&app=ExcellenceApp&name=${encodeURIComponent(hunt.name)}&duration=${encodeURIComponent(hunt.maxDuration || 0)}`;
-            playLink.textContent = (sessionStillActive && savedHuntId === hunt.uuid) ? "Resume Hunt" : "Play Hunt";
+            playLink.textContent = (sessionStillActive && savedHuntId === hunt.uuid)
+                ? "Resume Hunt"
+                : (savedCompleted && savedSession !== "" && savedHuntId === hunt.uuid)
+                    ? "Play Again"
+                    : "Play Hunt";
             actions.appendChild(playLink);
         }
 

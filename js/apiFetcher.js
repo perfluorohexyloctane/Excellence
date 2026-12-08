@@ -11,6 +11,11 @@ let timerIntervalId = null;
 let isStartingSession = false;
 let isSubmittingAnswer = false;
 let isSkippingQuestion = false;
+let skipConfirmTimerId = null;
+let skipConfirmArmed = false;
+let endSessionConfirmArmed = false;
+let endSessionConfirmTimerId = null;
+let reviewHistoryIndex = -1; // -1 means viewing the live current question
 
 // Parse query parameters passed in the URL (e.g. start.html?uuid=...&name=...&duration=...)
 const params = new URLSearchParams(location.search);
@@ -54,6 +59,7 @@ function clearSessionCookies() {
     deleteCookie("treasureHuntID");
     deleteCookie("sessionStartedAt");
     deleteCookie("huntMaxDuration");
+    deleteCookie("sessionCompleted");
 }
 
 /**
@@ -137,11 +143,11 @@ function renderDynamicInput(questionType) {
     `;
     } else if (type === "INTEGER") {
         container.innerHTML = `
-      <input type="number" step="1" inputmode="numeric" id="userAnswer" class="input-field" placeholder="Enter a whole number (e.g. 42)" autocomplete="off">
+      <input type="text" inputmode="numeric" id="userAnswer" class="input-field" placeholder="Enter a whole number (e.g. 42)" autocomplete="off">
     `;
     } else if (type === "NUMERIC") {
         container.innerHTML = `
-      <input type="number" step="any" inputmode="decimal" id="userAnswer" class="input-field" placeholder="Enter a number (e.g. 3.14)" autocomplete="off">
+      <input type="text" inputmode="decimal" id="userAnswer" class="input-field" placeholder="Enter a number (e.g. 3.14)" autocomplete="off">
     `;
     } else {
         container.innerHTML = `
@@ -158,13 +164,35 @@ function selectChoice(val, btnEl) {
     if (btnEl) btnEl.classList.add("selected");
 }
 
+// Checks if a string is a plain whole number or decimal without using Number() (avoids float overflow and "1e+18")
+function isValidNumberString(str, allowDecimal) {
+    if (!str) return false;
+    const start = str[0] === "-" ? 1 : 0;
+    if (start === str.length) return false; // just a minus sign
+
+    let dotCount = 0;
+    let digitCount = 0;
+    for (let i = start; i < str.length; i++) {
+        const ch = str[i];
+        if (ch >= "0" && ch <= "9") {
+            digitCount++;
+        } else if (allowDecimal && ch === ".") {
+            dotCount++;
+            if (dotCount > 1) return false;
+        } else {
+            return false;
+        }
+    }
+    return digitCount > 0;
+}
+
 function validateAnswerByType(answer, questionType) {
     const type = (questionType || "TEXT").toUpperCase();
     if (!answer) return "Please provide an answer before submitting.";
-    if (type === "INTEGER" && !/^-?\d+$/.test(answer)) {
+    if (type === "INTEGER" && !isValidNumberString(answer, false)) {
         return "This question requires a whole integer (e.g., 7 or -2).";
     }
-    if (type === "NUMERIC" && isNaN(Number(answer))) {
+    if (type === "NUMERIC" && !isValidNumberString(answer, true)) {
         return "This question requires a valid decimal number (e.g., 2.5).";
     }
     if (type === "BOOLEAN" && !["true", "false"].includes(answer.toLowerCase())) {
@@ -206,6 +234,7 @@ function startHuntTimer() {
         }
         if (remaining <= 0) {
             clearInterval(timerIntervalId);
+            setCookie("sessionCompleted", "1", 7);
             setBanner("sessionBanner", "Time is up! Redirecting to the final leaderboard...", "error");
             location.href="leaderboard.html";
         }
@@ -227,6 +256,22 @@ function fetchLiveScore() {
         .catch(() => {});
 }
 
+// Resets the inline two-tap skip confirmation button back to its normal state
+function resetSkipConfirmation() {
+    skipConfirmArmed = false;
+    if (skipConfirmTimerId) {
+        clearTimeout(skipConfirmTimerId);
+        skipConfirmTimerId = null;
+    }
+    const skipBtn = document.getElementById("skipBtn");
+    if (skipBtn && currentQuestion) {
+        const pen = typeof currentQuestion.skipScore === "number" ? currentQuestion.skipScore : -5;
+        skipBtn.classList.remove("btn-danger");
+        skipBtn.classList.add("btn-secondary");
+        skipBtn.textContent = `Skip (${pen} pts)`;
+    }
+}
+
 function skipCurrentQuestion() {
     if (isSkippingQuestion || isSubmittingAnswer) return;
     if (!canBeSkipped) {
@@ -236,14 +281,31 @@ function skipCurrentQuestion() {
     const penalty = currentQuestion && typeof currentQuestion.skipScore === "number"
         ? currentQuestion.skipScore
         : -5;
-    if (!confirm(`Skip this question? (${penalty} points)`)) {
+    const skipBtn = document.getElementById("skipBtn");
+
+    // Two-tap inline confirmation so browser popup blockers never break skipping
+    if (!skipConfirmArmed) {
+        skipConfirmArmed = true;
+        if (skipBtn) {
+            skipBtn.classList.remove("btn-secondary");
+            skipBtn.classList.add("btn-danger");
+            skipBtn.textContent = `Confirm Skip (${penalty} pts)?`;
+        }
+        setBanner("resultMessage", "Tap Skip again within 4 seconds to confirm skipping this clue.", "info");
+        if (skipConfirmTimerId) clearTimeout(skipConfirmTimerId);
+        skipConfirmTimerId = setTimeout(() => {
+            resetSkipConfirmation();
+        }, 4000);
         return;
     }
+    resetSkipConfirmation();
 
-    const skipBtn = document.getElementById("skipBtn");
     const submitBtn = document.getElementById("submitAnswerBtn");
     isSkippingQuestion = true;
-    if (skipBtn) skipBtn.disabled = true;
+    if (skipBtn) {
+        skipBtn.disabled = true;
+        skipBtn.textContent = "Skipping...";
+    }
     if (submitBtn) submitBtn.disabled = true;
 
     const skipURL = `${API_BASE}/skip?session=${encodeURIComponent(sessionID)}`;
@@ -265,6 +327,7 @@ function skipCurrentQuestion() {
                 }
                 setBanner("resultMessage", skipData.message || "Question skipped.", "info");
                 if (skipData.completed) {
+                    setCookie("sessionCompleted", "1", 7);
                     location.href = "leaderboard.html";
                     return;
                 }
@@ -303,12 +366,15 @@ function fetchQuestion() {
             if (questionData.status === "OK") {
                 // If all questions have been answered/skipped, navigate to the leaderboard
                 if (questionData.completed) {
+                    setCookie("sessionCompleted", "1", 7);
                     location.href = "leaderboard.html";
                     return;
                 }
                 // Store current question details and update the Skip button visibility
                 currentQuestion = questionData;
                 canBeSkipped = Boolean(questionData.canBeSkipped);
+                reviewHistoryIndex = -1;
+                resetSkipConfirmation();
 
                 // Render the question text (supports HTML formatting returned by the API)
                 const qEl = document.getElementById("q");
@@ -344,6 +410,7 @@ function fetchQuestion() {
 
                 renderQuestionLinks(questionData.questionText);
                 renderDynamicInput(questionData.questionType);
+                if (typeof updateClueReviewControls === "function") updateClueReviewControls();
                 fetchLiveScore();
             } else {
                 // Session is invalid or expired on the server: clear cookies and prompt for a new session
@@ -411,6 +478,7 @@ async function submitUserAnswer() {
 
             // Redirect if this answer finished the treasure hunt
             if (answerData.completed) {
+                setCookie("sessionCompleted", "1", 7);
                 location.href = "leaderboard.html";
                 return;
             }
@@ -458,13 +526,9 @@ function shareScoreToTwitter() {
 
 function copyScoreSummary() {
     const text = buildScoreShareText();
-    if (navigator.share) {
-        navigator.share({ title: "Excellence Treasure Hunt Score", text }).catch(() => {});
-        return;
-    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-            setBanner("shareFeedback", "Score card copied to clipboard!", "success");
+            setBanner("shareFeedback", "Score summary copied to clipboard!", "success");
         }).catch(() => {
             setBanner("shareFeedback", text, "info");
         });
@@ -596,6 +660,8 @@ function displayLeaderboard() {
     const scoreEl = document.getElementById("playerScore");
     const playerEl = document.getElementById("scorePlayerName");
     const statusEl = document.getElementById("huntStatusVal");
+    const actionsRow = document.getElementById("leaderboardActions");
+    if (actionsRow) actionsRow.style.display = activeSession ? "flex" : "none";
 
     if (activeSession && badgesEl && typeof loadBadges === "function") {
         const badges = loadBadges(activeSession);
@@ -646,6 +712,7 @@ function displayLeaderboard() {
                         playerEl.textContent = sanitizePlayerName(scoreData.player);
                     }
                     if (statusEl) statusEl.textContent = (scoreData.completed || scoreData.finished) ? "Finished" : "Active";
+                    if (scoreData.completed || scoreData.finished) setCookie("sessionCompleted", "1", 7);
                 }
             })
             .catch(() => {});
@@ -682,6 +749,7 @@ function createNewSession(name) {
                 setCookie("treasureHuntID", treasureHuntID, 7);
                 setCookie("sessionStartedAt", String(Date.now()), 7);
                 setCookie("huntMaxDuration", String(huntDurationParam), 7);
+                deleteCookie("sessionCompleted");
                 setBanner("sessionBanner", "", "");
                 showView("answerContainer");
                 startHuntTimer();
@@ -745,8 +813,9 @@ function startGame() {
     const savedStartedAt = Number(getCookie("sessionStartedAt") || 0);
     const savedDuration = Number(getCookie("huntMaxDuration") || 0);
     const hasExpired = savedStartedAt > 0 && savedDuration > 0 && Date.now() >= savedStartedAt + savedDuration;
+    const hasCompleted = getCookie("sessionCompleted") === "1";
 
-    if (savedName !== "" && savedSession !== "" && savedHuntID === treasureHuntID && !hasExpired) {
+    if (savedName !== "" && savedSession !== "" && savedHuntID === treasureHuntID && !hasExpired && !hasCompleted) {
         const resumeNameEl = document.getElementById("resumePlayerName");
         const resumeHuntEl = document.getElementById("resumeHuntName");
         if (resumeNameEl) resumeNameEl.textContent = savedName;
@@ -771,9 +840,40 @@ function getPlayerNameEntry() {
     createNewSession(value);
 }
 
-// Resets all session cookies and returns the user to the hunt selection page
+// Resets session cookies only if we are on the active hunt's page, then returns to the hunt list
+// Uses a 2-tap inline confirmation if an unfinished hunt is still in progress
 function refreshGame() {
-    clearSessionCookies();
+    const urlUuid = new URLSearchParams(location.search).get("uuid");
+    const cookieHuntId = getCookie("treasureHuntID");
+    const isSameHunt = !urlUuid || urlUuid === cookieHuntId;
+    const isStillActive = isSameHunt && getCookie("sessionID") !== "" && getCookie("sessionCompleted") !== "1";
+
+    if (isStillActive && !endSessionConfirmArmed) {
+        endSessionConfirmArmed = true;
+        const menuBtn = document.getElementById("menuButton");
+        if (menuBtn) {
+            menuBtn.classList.remove("btn-secondary");
+            menuBtn.classList.add("btn-danger");
+            menuBtn.textContent = "Confirm End Session?";
+        }
+        setBanner("sessionBanner", "Your hunt is still in progress. Tap again within 4 seconds to end it and return to the hunt list.", "info");
+        if (endSessionConfirmTimerId) clearTimeout(endSessionConfirmTimerId);
+        endSessionConfirmTimerId = setTimeout(() => {
+            endSessionConfirmArmed = false;
+            if (menuBtn) {
+                menuBtn.classList.remove("btn-danger");
+                menuBtn.classList.add("btn-secondary");
+                menuBtn.textContent = "New Hunt";
+            }
+        }, 4000);
+        return;
+    }
+
+    endSessionConfirmArmed = false;
+    if (endSessionConfirmTimerId) clearTimeout(endSessionConfirmTimerId);
+    if (isSameHunt) {
+        clearSessionCookies();
+    }
     location.href = "app.html";
 }
 // Automatically initialize gameplay when loaded on a page containing the play UI (start.html)

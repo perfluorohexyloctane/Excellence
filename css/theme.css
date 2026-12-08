@@ -224,6 +224,8 @@ a {
     margin-bottom: 14px;
     display: none;
     border: 2px solid transparent;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .status-banner.visible {
@@ -555,6 +557,8 @@ a {
     padding: 10px 12px;
     margin-bottom: 10px;
     background: var(--bg-surface);
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .history-item.outcome-correct {
@@ -792,4 +796,23 @@ body.dark-mode .leaderboard-table tr.current-player-row {
 body.dark-mode .skeleton-card {
     background: linear-gradient(90deg, #1e2b3c 25%, #28384e 50%, #1e2b3c 75%);
     background-size: 200% 100%;
+}
+
+/* Compact button and inline cached-clue review bar */
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.84rem;
+}
+
+.clue-review-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-sm);
 }

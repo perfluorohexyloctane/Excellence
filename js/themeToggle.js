@@ -58,12 +58,20 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (_) {}
     applyThemeMode(saved);
 
-    // Let users close any open modal with the Escape key
+    // Let users close any open modal with the Escape key (desktop)
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
             if (typeof closeQrModal === "function") closeQrModal();
             if (typeof closeMapModal === "function") closeMapModal();
             if (typeof closeHistoryModal === "function") closeHistoryModal();
         }
+    });
+
+    // Let mobile and desktop users close any modal by tapping the backdrop outside the card
+    document.addEventListener("click", (e) => {
+        if (!e.target || !e.target.classList || !e.target.classList.contains("modal-backdrop")) return;
+        if (e.target.id === "qrModal" && typeof closeQrModal === "function") closeQrModal();
+        if (e.target.id === "mapModal" && typeof closeMapModal === "function") closeMapModal();
+        if (e.target.id === "historyModal" && typeof closeHistoryModal === "function") closeHistoryModal();
     });
 });

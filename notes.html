@@ -3,11 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meeting Notes - Excellence Treasure Hunt</title>
+    <title>Meeting Notes &amp; Marker's Guide - Excellence Treasure Hunt</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#17212b">
     <link rel="icon" href="icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="css/theme.css">
+    <!--
+      External Library: Marked v17.0.1 (Markdown parser & compiler)
+      Author: Christopher Jeffrey & Marked contributors
+      License: MIT License
+      Source: https://github.com/markedjs/marked
+      Self-hosted locally in js/lib/marked.min.js
+    -->
+    <script src="js/lib/marked.min.js"></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRT7QR6MGD"></script>
     <script>
@@ -16,97 +25,46 @@
         gtag('js', new Date());
         gtag('config', 'G-RRT7QR6MGD');
     </script>
-    <!--
-      External Library: Marked v15.0.12 (Markdown parser and compiler)
-      Author: Christopher Jeffrey & MarkedJS contributors
-      License: MIT License
-      Source: https://github.com/markedjs/marked
-      Self-hosted locally in js/lib/marked.min.js for offline/PWA support
-    -->
-    <script src="js/lib/marked.min.js"></script>
-    <style>
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            margin: 40px auto;
-            max-width: 850px;
-            padding: 0 20px;
-            background-color: #f7f8fa;
-            color: #1f2937;
-        }
-        h1 {
-            border-bottom: 2px solid #111827;
-            padding-bottom: 10px;
-            text-align: center;
-        }
-        .back-link {
-            display: inline-block;
-            margin-bottom: 16px;
-            color: #0369a1;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .back-link:hover {
-            text-decoration: underline;
-        }
-        #viewer {
-            margin-top: 24px;
-            border: 1px solid #d1d5db;
-            padding: 20px;
-            background-color: white;
-            border-radius: 8px;
-        }
-        #viewer h3.placeholder {
-            text-align: center;
-            color: #6b7280;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 12px;
-            background-color: white;
-        }
-        th, td {
-            padding: 10px 12px;
-            text-align: center;
-            border: 1px solid #d1d5db;
-        }
-        th {
-            background-color: #0f172a;
-            color: white;
-        }
-        button {
-            padding: 6px 14px;
-            cursor: pointer;
-            background-color: #0284c7;
-            color: white;
-            border: none;
-            border-radius: 6px;
-        }
-        button:hover {
-            background-color: #0369a1;
-        }
-    </style>
 </head>
 <body>
-<a class="back-link" href="index.html">&larr; Back to Home</a>
-<h1>Meeting History &amp; Development Notes</h1>
-<div class="layout">
-    <div class="table-container">
-        <table>
-            <thead>
-            <tr>
-                <th>#</th>
-                <th>Meeting Date</th>
-                <th>Action</th>
-            </tr>
-            </thead>
-            <tbody id="meetings"></tbody>
-        </table>
-    </div>
-    <div id="viewer">
-        <h3 class="placeholder">Please select a meeting from above</h3>
-    </div>
-</div>
+<header class="topbar">
+    <a class="topbar-brand" href="index.html">Excellence Treasure Hunt</a>
+    <nav class="topbar-nav" aria-label="Notes navigation">
+        <a href="index.html">Home</a>
+        <a href="app.html">Play</a>
+        <a href="test.html">Testing</a>
+        <a href="notes.html" class="active">Notes</a>
+        <button type="button" id="themeToggleBtn" class="topbar-toggle" onclick="cycleThemeMode()">Sunlight Mode</button>
+    </nav>
+</header>
+
+<main class="app-container" style="max-width: 960px;">
+    <h1 class="page-title">Meeting History &amp; Development Notes</h1>
+    <p class="page-subtitle">Documented team meetings, commit-verified role breakdown, and a quick feature summary for markers.</p>
+
+    <section class="card">
+        <h2 style="margin-top: 0;">Marker's Quick Guide — Behind-the-Scenes Features</h2>
+        <ul style="margin: 0; padding-left: 20px;">
+            <li><strong>Complete CodeCyprus API Coverage:</strong> Live endpoints (<code>/list</code> with <code>include-finished</code>, <code>/start</code>, <code>/question</code>, <code>/answer</code>, <code>/score</code>, <code>/leaderboard</code> with <code>treasure-hunt-id</code>, <code>/skip</code>, <code>/location</code>) plus <code>/test-api/*</code> automated tests.</li>
+            <li><strong>Reliability &amp; Edge Cases:</strong> Double-submit request locks, 2-tap inline skip confirmation (no browser popup dependency), 30s GPS cooldown notice, leaderboard pagination (+10) with username spam sanitization, and safe spectator leaderboard viewing.</li>
+            <li><strong>Player QoL:</strong> Inline Prev/Next cached clue reviewer linked from the History &amp; Badges modal, 3-mode theme switcher (Standard / Sunlight / Dark Mode), and tap-outside / Escape-key modal closing.</li>
+            <li><strong>PWA &amp; Self-Hosted Libraries:</strong> Root network-first <code>serviceWorker.js</code>, <code>manifest.json</code>, and self-hosted Leaflet, Marked &amp; Instascan with MIT/BSD-2-Clause license credits.</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2 style="margin-top: 0;">Team Meetings &amp; Progress Reports</h2>
+        <div style="overflow-x: auto;">
+            <table class="leaderboard-table">
+                <thead><tr><th>#</th><th>Meeting / Report Date</th><th>Action</th></tr></thead>
+                <tbody id="meetings"></tbody>
+            </table>
+        </div>
+        <div id="viewer" style="margin-top: 16px; padding: 18px; border: 2px solid var(--ink-border); border-radius: var(--radius-sm); background: var(--bg-surface);">
+            <p style="margin: 0; color: var(--text-secondary);">Select any meeting above to read the Markdown notes.</p>
+        </div>
+    </section>
+</main>
 
 <script>
     const meetingFiles = [
@@ -119,41 +77,39 @@
         "Meeting-30-11-2026.md",
         "Meeting-03-12-2026.md",
         "Meeting-05-12-2026.md",
-        "Meeting-07-12-2026.md"
+        "Meeting-07-12-2026.md",
+        "Meeting-08-12-2026.md"
     ];
-    const meetingList = document.getElementById("meetings");
 
-    for (let i = 0; i < meetingFiles.length; i++) {
-        const tr = document.createElement("tr");
-        const tdNum = document.createElement("td");
-        tdNum.textContent = i + 1;
+    const tableBody = document.getElementById("meetings");
+    const viewer = document.getElementById("viewer");
 
-        const tdDate = document.createElement("td");
-        tdDate.textContent = meetingFiles[i].replace("Meeting-", "").replace("Report-","").replace(".md", "");
+    meetingFiles.forEach((file, index) => {
+        const label = file.replace(".md", "").replace("Meeting-", "Meeting — ").replace("Report-", "Progress Report — ");
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${index + 1}</td><td>${label}</td><td><button type="button" class="btn btn-secondary btn-sm">View Notes</button></td>`;
+        row.querySelector("button").addEventListener("click", () => loadMeeting(file));
+        tableBody.appendChild(row);
+    });
 
-        const tdBtn = document.createElement("td");
-        const button = document.createElement("button");
-        button.textContent = "View Notes";
-        button.addEventListener("click", async () => {
-            try {
-                const response = await fetch(`Meeting Notes/${meetingFiles[i]}`);
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-                const markdownText = await response.text();
-                document.getElementById("viewer").innerHTML = marked.parse(markdownText);
-            } catch (e) {
-                document.getElementById("viewer").innerHTML =
-                    `<p style="color:#b91c1c;">Could not load ${meetingFiles[i]} (${e.message}). Serve the site via a local server or GitHub Pages.</p>`;
-            }
-        });
-
-        tdBtn.appendChild(button);
-        tr.appendChild(tdNum);
-        tr.appendChild(tdDate);
-        tr.appendChild(tdBtn);
-        meetingList.appendChild(tr);
+    function loadMeeting(fileName) {
+        fetch(`Meeting Notes/${fileName}`)
+            .then((res) => {
+                if (!res.ok) throw new Error("Could not load meeting file.");
+                return res.text();
+            })
+            .then((md) => {
+                viewer.innerHTML = typeof marked !== "undefined" ? marked.parse(md) : `<pre>${md}</pre>`;
+            })
+            .catch(() => {
+                viewer.textContent = "Error loading meeting notes.";
+            });
     }
+
+    // Automatically open the latest meeting note on load
+    loadMeeting(meetingFiles[meetingFiles.length - 1]);
 </script>
+<script src="js/themeToggle.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

@@ -93,6 +93,16 @@
             <span id="locationReqBadge" class="badge badge-prize" style="display: none;">Location Required</span>
             <span id="gpsStatusBadge" class="badge">GPS Ready</span>
         </div>
+        <!-- Inline switcher for reviewing previously answered/skipped clues in this session -->
+        <div id="clueReviewBar" class="clue-review-bar" style="display: none;">
+            <span id="clueReviewLabel" class="badge badge-active">Live Clue</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" id="prevClueBtn" class="btn btn-secondary btn-sm" onclick="viewPreviousClue()">&larr; Prev Clue</button>
+                <button type="button" id="nextClueBtn" class="btn btn-secondary btn-sm" onclick="viewNextClue()">Next Clue &rarr;</button>
+                <button type="button" id="backToLiveBtn" class="btn btn-primary btn-sm" style="display: none;" onclick="returnToLiveClue()">Back to Live</button>
+            </div>
+        </div>
+        <div id="reviewAnswerNote" class="status-banner" style="margin-bottom: 12px;"></div>
         <div id="q" class="question-text">Loading question...</div>
         <div id="questionLinks" class="question-link-box" style="display: none;"></div>
 
