@@ -636,7 +636,7 @@ a {
 }
 
 .uat-table td:first-child,
-.uat-table td:last-child {
+.uat-table td:nth-child(6) {
     white-space: nowrap;
 }
 
