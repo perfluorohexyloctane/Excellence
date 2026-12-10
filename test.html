@@ -3,412 +3,436 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Testing-Excellence Treasure Hunt</title>
+    <title>Testing &amp; QA - Excellence Treasure Hunt</title>
+    <!-- PWA manifest, theme colour, and home-screen icons -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#17212b">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="stylesheet" href="css/theme.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRT7QR6MGD"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-RRT7QR6MGD');
+    </script>
 </head>
 <body>
+<header class="topbar">
+    <a class="topbar-brand" href="index.html">Excellence Treasure Hunt</a>
+    <nav class="topbar-nav" aria-label="Testing navigation">
+        <a href="index.html">Home</a>
+        <a href="app.html">Play</a>
+        <a href="test.html" class="active">Testing</a>
+        <a href="notes.html">Notes</a>
+        <button type="button" id="themeToggleBtn" class="topbar-toggle" onclick="cycleThemeMode()">Sunlight Mode</button>
+    </nav>
+</header>
 <main class="app-container" style="max-width: 1000px;">
-    <h1 class="page-title">Testing</h1>
-    <p class="page-subtitle">Testing for the excellence treasure hunt</p>
+    <h1 class="page-title">Testing &amp; Quality Assurance</h1>
+    <p class="page-subtitle">Automated unit tests (local JS helpers &amp; CodeCyprus Test API), User Acceptance Testing (UAT-01 to UAT-19), and Nielsen's 10 Heuristics assessment.</p>
     <section class="card">
-        <h2>Testing Notes</h2>
-        <p>Log of testing work</p>
+        <h2 style="margin-top: 0;">Testing Notes</h2>
+        <p style="margin: 0; color: var(--text-secondary);">Unit tests below run live against our local validation/cookie/sanitization helpers and the CodeCyprus <code>/th/test-api/*</code> endpoints. Manual acceptance tests (<code>UAT-01</code>–<code>UAT-19</code>) and the Nielsen's 10 Heuristics review are documented below.</p>
     </section>
     <section class="card">
-        <h2>Unit Tests</h2>
+        <h2 style="margin-top: 0;">Unit Tests</h2>
         <div class="action-row" style="margin-bottom: 12px;">
             <button type="button" id="runTestsBtn" class="btn btn-primary" onclick="runAllUnitTests()">Run Unit Tests</button>
         </div>
         <div id="unitTestSummary" class="status-banner" role="status"></div>
-        <div style="overflow-x: auto;"></div>
-        <table class="leaderboard-table">
-            <thead>
-            <tr>
-                <th>Function</th>
-                <th>Input</th>
-                <th>Expected</th>
-                <th>Actual</th>
-                <th>Result</th>
-            </tr>
-            </thead>
-            <tbody id="UnitTestBody">
+        <div style="overflow-x: auto;">
+            <table class="leaderboard-table">
+                <thead>
+                <tr>
+                    <th>Function</th>
+                    <th>Input</th>
+                    <th>Expected</th>
+                    <th>Actual</th>
+                    <th>Result</th>
+                </tr>
+                </thead>
+                <tbody id="UnitTestBody">
 
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     </section>
     <section class="card">
         <h2>User acceptance test plan</h2>
         <div style="overflow: auto;">
-        <table class="leaderboard-table uat-table">
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Feature</th>
-                <th>Steps</th>
-                <th>Expected Result</th>
-                <th>Actual Result</th>
-                <th>Status</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>UAT-01</td>
-                <td>Hunt list</td>
-                <td>
-                    <ol>
-                        <li>Open app.html</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Available hunts appear as cards with name, description and duration</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+            <table class="leaderboard-table uat-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Feature</th>
+                    <th>Steps</th>
+                    <th>Expected Result</th>
+                    <th>Actual Result</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>UAT-01</td>
+                    <td>Hunt list</td>
+                    <td>
+                        <ol>
+                            <li>Open app.html</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Available hunts appear as cards with name, description and duration</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-02</td>
-                <td>Search</td>
-                <td>
-                    <ol>
-                        <li>Type part of a hunt name in the search box</li>
-                        <li>Type nonsense</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Matching hunts stay visible</li>
-                        <li>Nonsense shows "No matching treasure hunts found right now"</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-02</td>
+                    <td>Search</td>
+                    <td>
+                        <ol>
+                            <li>Type part of a hunt name in the search box</li>
+                            <li>Type nonsense</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Matching hunts stay visible</li>
+                            <li>Nonsense shows "No matching treasure hunts found right now"</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-03</td>
-                <td>Starting hunt</td>
-                <td>
-                    <ol>
-                        <li>Pick a hunt</li>
-                        <li>Enter new name</li>
-                        <li>Press Start</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>First question appears</li>
-                        <li>Score is 0</li>
-                        <li> Progress shows question 1</li>
-                        <li>Timer counts down or is Untimed</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-03</td>
+                    <td>Starting hunt</td>
+                    <td>
+                        <ol>
+                            <li>Pick a hunt</li>
+                            <li>Enter new name</li>
+                            <li>Press Start</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>First question appears</li>
+                            <li>Score is 0</li>
+                            <li> Progress shows question 1</li>
+                            <li>Timer counts down or is Untimed</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-04</td>
-                <td>Empty name</td>
-                <td>
-                    <ol>
-                        <li>Pick a hunt</li>
-                        <li>Dont enter name</li>
-                        <li>Press start</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Hunt doesnt start</li>
-                        <li>Asks you to enter a name</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-04</td>
+                    <td>Empty name</td>
+                    <td>
+                        <ol>
+                            <li>Pick a hunt</li>
+                            <li>Dont enter name</li>
+                            <li>Press start</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Hunt doesnt start</li>
+                            <li>Asks you to enter a name</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-05</td>
-                <td>Duplicate name</td>
-                <td>
-                    <ol>
-                        <li>Pick a hunt</li>
-                        <li>Enter a used name</li>
-                        <li>Press Start</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Hunt doesnt start</li>
-                        <li>Asks you to enter a new name</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-05</td>
+                    <td>Duplicate name</td>
+                    <td>
+                        <ol>
+                            <li>Pick a hunt</li>
+                            <li>Enter a used name</li>
+                            <li>Press Start</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Hunt doesnt start</li>
+                            <li>Asks you to enter a new name</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-06</td>
-                <td>Correct answer</td>
-                <td>
-                    <ol>
-                        <li>Start a hunt</li>
-                        <li>Answer correctly</li>
-                        <li>Press submit answer</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Green message (well done) appears</li>
-                        <li>Score goes up</li>
-                        <li>Next question loads</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
-            <tr>
-                <td>UAT-07</td>
-                <td>Wrong answer</td>
-                <td>
-                    <ol>
-                        <li>Start a hunt</li>
-                        <li>Answer incorrectly</li>
-                        <li>Press submit answer</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Red message (wrong answer) appears</li>
-                        <li>Score goes down</li>
-                        <li>Question stays</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-06</td>
+                    <td>Correct answer</td>
+                    <td>
+                        <ol>
+                            <li>Start a hunt</li>
+                            <li>Answer correctly</li>
+                            <li>Press submit answer</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Green message (well done) appears</li>
+                            <li>Score goes up</li>
+                            <li>Next question loads</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
+                <tr>
+                    <td>UAT-07</td>
+                    <td>Wrong answer</td>
+                    <td>
+                        <ol>
+                            <li>Start a hunt</li>
+                            <li>Answer incorrectly</li>
+                            <li>Press submit answer</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Red message (wrong answer) appears</li>
+                            <li>Score goes down</li>
+                            <li>Question stays</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-08</td>
-                <td>Answer type</td>
-                <td>
-                    <ol>
-                        <li>Start a hunt</li>
-                        <li>On integer question type letter</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Letters cant be typed</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-08</td>
+                    <td>Answer type</td>
+                    <td>
+                        <ol>
+                            <li>Start a hunt</li>
+                            <li>On integer question type letter</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Letters cant be typed</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-09</td>
-                <td>Skip</td>
-                <td>
-                    <ol>
-                        <li>Press skip on skippable question</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Asks if you want to skip and shows penalty</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-09</td>
+                    <td>Skip</td>
+                    <td>
+                        <ol>
+                            <li>Press skip on skippable question</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Asks if you want to skip and shows penalty</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-10</td>
-                <td>Resume</td>
-                <td>
-                    <ol>
-                        <li>Mid-hunt close tab</li>
-                        <li>Re-open same hunt</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Unfinished hunt found with resume or start new hunt</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-10</td>
+                    <td>Resume</td>
+                    <td>
+                        <ol>
+                            <li>Mid-hunt close tab</li>
+                            <li>Re-open same hunt</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Unfinished hunt found with resume or start new hunt</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-11</td>
-                <td>Timer</td>
-                <td>
-                    <ol>
-                        <li>Let time hit 0</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Brings you to leaderboard</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-11</td>
+                    <td>Timer</td>
+                    <td>
+                        <ol>
+                            <li>Let time hit 0</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Brings you to leaderboard</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-12</td>
-                <td>Qr Scan</td>
-                <td>
-                    <ol>
-                        <li>Press qr scan</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>camera opens</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-12</td>
+                    <td>Qr Scan</td>
+                    <td>
+                        <ol>
+                            <li>Press qr scan</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>camera opens</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-13</td>
-                <td>Qr Scan denied</td>
-                <td>
-                    <ol>
-                        <li>Press qr scan</li>
-                        <li>Deny camera access</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Error Appears</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-13</td>
+                    <td>Qr Scan denied</td>
+                    <td>
+                        <ol>
+                            <li>Press qr scan</li>
+                            <li>Deny camera access</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Error Appears</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-14</td>
-                <td>Location</td>
-                <td>
-                    <ol>
-                        <li>Reach a question that needs location</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Location badge shows</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-14</td>
+                    <td>Location</td>
+                    <td>
+                        <ol>
+                            <li>Reach a question that needs location</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Location badge shows</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-15</td>
-                <td>Path Map</td>
-                <td>
-                    <ol>
-                        <li>Mid-hunt press path map</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Map opens</li>
-                        <li>Shows your path</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-15</td>
+                    <td>Path Map</td>
+                    <td>
+                        <ol>
+                            <li>Mid-hunt press path map</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Map opens</li>
+                            <li>Shows your path</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-16</td>
-                <td>History</td>
-                <td>
-                    <ol>
-                        <li>Mid-hunt press history</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Shows past questions</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-16</td>
+                    <td>History</td>
+                    <td>
+                        <ol>
+                            <li>Mid-hunt press history</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Shows past questions</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-17</td>
-                <td>Finish Hunt</td>
-                <td>
-                    <ol>
-                        <li>Answer last question</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Takes you to leaderboard</li>
-                        <li>Shows name</li>
-                        <li>Shows score</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-17</td>
+                    <td>Finish Hunt</td>
+                    <td>
+                        <ol>
+                            <li>Answer last question</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Takes you to leaderboard</li>
+                            <li>Shows name</li>
+                            <li>Shows score</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-18</td>
-                <td>Offline</td>
-                <td>
-                    <ol>
-                        <li>Turn off internet</li>
-                        <li>Open the play page</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>Error saying it cant reach server</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-18</td>
+                    <td>Offline</td>
+                    <td>
+                        <ol>
+                            <li>Turn off internet</li>
+                            <li>Open the play page</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>Error saying it cant reach server</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            <tr>
-                <td>UAT-19</td>
-                <td>Install App</td>
-                <td>
-                    <ol>
-                        <li>On phone install the app</li>
-                    </ol>
-                </td>
-                <td>
-                    <ul>
-                        <li>App installs and works</li>
-                    </ul>
-                </td>
-                <td>Not Run</td>
-                <td>Pending</td>
-            </tr>
+                <tr>
+                    <td>UAT-19</td>
+                    <td>Install App</td>
+                    <td>
+                        <ol>
+                            <li>On phone install the app</li>
+                        </ol>
+                    </td>
+                    <td>
+                        <ul>
+                            <li>App installs and works</li>
+                        </ul>
+                    </td>
+                    <td>Not Run</td>
+                    <td>Pending</td>
+                </tr>
 
-            </tbody>
-        </table>
+                </tbody>
+            </table>
         </div>
     </section>
     <section class="card">
-        <h2>Usability assessment (Nielsens 10 Heuristics)</h2>
+        <h2 style="margin-top: 0;">Usability Assessment (Nielsen's 10 Heuristics)</h2>
         <div style="overflow-x: auto;">
-            <table class="leaderboard">
+            <table class="leaderboard-table">
                 <thead>
                 <tr>
                     <th>Problem</th>
@@ -420,46 +444,46 @@
                 </thead>
                 <tbody>
                 <tr>
-                    <td>Double-clicking Start sent duplicate <code>/start</code> requests and showed a false "name taken" error</td>
+                    <td>Double-clicking Start sent duplicate <code>/start</code> requests and showed a false "name taken" error.</td>
                     <td>#5 Error Prevention</td>
                     <td><code>js/apiFetcher.js</code></td>
-                    <td>3 - Major</td>
-                    <td>Added in-flight locks (<code>isStartingSession</code>,<code>isSubmittingAnswer</code>, <code>isSkippingQuestion</code>) and disabled submit buttons while requests run.</td>
+                    <td><span class="badge" style="background:#fee2e2;color:#991b1b;">3 - Major</span></td>
+                    <td>Added in-flight locks (<code>isStartingSession</code>, <code>isSubmittingAnswer</code>, <code>isSkippingQuestion</code>) and disabled submit buttons while requests run.</td>
                 </tr>
                 <tr>
-                    <td>Blocking browser popups permanently broke <code>window.confirm()</code> on the skip button</td>
+                    <td>Blocking browser popups permanently broke <code>window.confirm()</code> on the Skip button.</td>
                     <td>#3 User Control &amp; Freedom</td>
-                    <td><code>start.html</code>/<code>js/apiFetcher.js</code></td>
-                    <td>3 - Major</td>
-                    <td>Replaced <code>window/confirm()</code>with a 2-tap inline confirmation that resets after 4 seconds</td>
+                    <td><code>start.html</code> / <code>js/apiFetcher.js</code></td>
+                    <td><span class="badge" style="background:#fee2e2;color:#991b1b;">3 - Major</span></td>
+                    <td>Replaced <code>window.confirm()</code> with a 2-tap inline confirmation that resets after 4 seconds.</td>
                 </tr>
                 <tr>
-                    <td>Spectating another hunts leaderboard still showed Share/New hunt buttons and could wipe an active hunts cookies</td>
-                    <td>#1 Visibility of system status</td>
-                    <td><code>leaderboard.html</code>/<code>js/apifetcher.js</code></td>
-                    <td>3 - Major</td>
-                    <td>Hid the action row in Spectator mode, guarded <code>refreshGane()</code>, and added 2-tap confirmation when ending an active session</td>
+                    <td>Spectating another hunt's leaderboard still showed Share/New Hunt buttons and could wipe an active hunt's cookies.</td>
+                    <td>#1 Visibility of System Status</td>
+                    <td><code>leaderboard.html</code> / <code>js/apiFetcher.js</code></td>
+                    <td><span class="badge" style="background:#fee2e2;color:#991b1b;">3 - Major</span></td>
+                    <td>Hid the action row in Spectator mode, guarded <code>refreshGame()</code>, and added 2-tap confirmation when ending an active session.</td>
                 </tr>
                 <tr>
-                    <td><code>&lt;input type="number&gt;</code> converted integers &gt; 10<sup>18</sup> to <code>1e+18</code> on scroll/arrows and long answers overflowed the red status banner</td>
+                    <td><code>&lt;input type="number"&gt;</code> converted integers &gt; 10<sup>18</sup> to <code>1e+18</code> on scroll/arrows and long answers overflowed the red status banner.</td>
                     <td>#5 Error Prevention</td>
-                    <td><code>js/apiFetcher.js</code>/<code>css/theme.css</code></td>
-                    <td>2 - Minor</td>
-                    <td>Switched to text inputs with <code>inputmode</code>+<code>isValidNumberString()</code>loop validation and added <code>overflow-wrap: anywhere</code> to banners</td>
+                    <td><code>js/apiFetcher.js</code> / <code>css/theme.css</code></td>
+                    <td><span class="badge badge-prize">2 - Minor</span></td>
+                    <td>Switched to text inputs with <code>inputmode</code> + <code>isValidNumberString()</code> loop validation and added <code>overflow-wrap: anywhere</code> to banners.</td>
                 </tr>
                 <tr>
-                    <td>Long/malformed player names (repeated symbols, blank lines) stretched leaderboard rows</td>
+                    <td>Long/malformed player names (repeated symbols, blank lines) stretched leaderboard rows.</td>
                     <td>#8 Aesthetic &amp; Minimalist Design</td>
-                    <td><code>js/apiFetcher.js</code>/<code>css/theme.css</code></td>
-                    <td>2 - Minor</td>
-                    <td>Added <code>sanitizePlayerName()</code>, load more (+10) pagination, and css cell containment</td>
+                    <td><code>js/apiFetcher.js</code> / <code>css/theme.css</code></td>
+                    <td><span class="badge badge-prize">2 - Minor</span></td>
+                    <td>Added <code>sanitizePlayerName()</code>, Load More (+10) pagination, and CSS cell containment.</td>
                 </tr>
                 <tr>
-                    <td>Mobile devices lack an escape key to dismiss QR, map and history modals</td>
+                    <td>Mobile devices lack an Escape key to dismiss QR, Map, and History modals.</td>
                     <td>#7 Flexibility &amp; Efficiency</td>
                     <td><code>js/themeToggle.js</code></td>
-                    <td>2 - Minor</td>
-                    <td>Added tap-outside backdrop closing alongside escape-key support</td>
+                    <td><span class="badge badge-prize">2 - Minor</span></td>
+                    <td>Added tap-outside backdrop closing alongside Escape-key support.</td>
                 </tr>
                 </tbody>
             </table>
@@ -470,5 +494,7 @@
 <script src="js/qrScanner.js"></script>
 <script src="js/apiFetcher.js"></script>
 <script src="js/unitTests.js"></script>
+<script src="js/themeToggle.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

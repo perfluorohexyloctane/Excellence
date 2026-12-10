@@ -1,7 +1,7 @@
 // Root service worker for Excellence Treasure Hunt
 // Placed at the root so it covers every page on GitHub Pages (not just /js/)
 
-const CACHE_NAME = "excellence";
+const CACHE_NAME = "excellence-v4";
 
 // Core files cached when the service worker installs
 const STATIC_ASSETS = [
@@ -27,11 +27,18 @@ const STATIC_ASSETS = [
     "./js/mapView.js",
     "./js/pwa.js",
     "./js/qrScanner.js",
+    "./js/themeToggle.js",
+    "./js/unitTests.js",
     "./js/lib/instascan.min.js",
     "./js/lib/leaflet.js",
     "./js/lib/marked.min.js",
     "./icons/icon-192.png",
-    "./icons/icon-512.png"
+    "./icons/icon-512.png",
+    "./icons/social/youtube.svg",
+    "./icons/social/instagram.svg",
+    "./icons/social/tiktok.svg",
+    "./icons/social/reddit.svg",
+    "./icons/social/x.svg"
 ];
 
 // Cache our static shell files on install
