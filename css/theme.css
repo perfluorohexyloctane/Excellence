@@ -269,6 +269,7 @@ a {
     font-weight: 700;
     background: var(--bg-surface);
     color: var(--text-secondary);
+    white-space: nowrap;
 }
 
 /* Badge semantic color variants */
@@ -595,7 +596,7 @@ a {
     text-align: left;
     border-bottom: 1.5px solid var(--border-color);
     vertical-align: top;
-    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .leaderboard-table th {
@@ -604,6 +605,7 @@ a {
     font-size: 0.78rem;
     text-transform: uppercase;
     border-bottom: 2px solid var(--ink-border);
+    white-space: nowrap;
 }
 
 /* Highlight the active player's row in the standings */
