@@ -16,6 +16,11 @@
     </section>
     <section class="card">
         <h2>Unit Tests</h2>
+        <div class="action-row" style="margin-bottom: 12px;">
+            <button type="button" id="runTestsBtn" class="btn btn-primary" onclick="runAllUnitTests()">Run Unit Tests</button>
+        </div>
+        <div id="unitTestSummary" class="status-banner" role="status"></div>
+        <div style="overflow-x: auto;"></div>
         <table class="leaderboard-table">
             <thead>
             <tr>
@@ -74,7 +79,7 @@
                 </td>
                 <td>
                     <ul>
-                        <li>Matching hunts stay visble</li>
+                        <li>Matching hunts stay visible</li>
                         <li>Nonsense shows "No matching treasure hunts found right now"</li>
                     </ul>
                 </td>
@@ -402,8 +407,68 @@
     </section>
     <section class="card">
         <h2>Usability assessment (Nielsens 10 Heuristics)</h2>
-        <p>.</p>
+        <div style="overflow-x: auto;">
+            <table class="leaderboard">
+                <thead>
+                <tr>
+                    <th>Problem</th>
+                    <th>Heuristic</th>
+                    <th>Location</th>
+                    <th>Severity</th>
+                    <th>Fix</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>Double-clicking Start sent duplicate <code>/start</code> requests and showed a false "name taken" error</td>
+                    <td>#5 Error Prevention</td>
+                    <td><code>js/apiFetcher.js</code></td>
+                    <td>3 - Major</td>
+                    <td>Added in-flight locks (<code>isStartingSession</code>,<code>isSubmittingAnswer</code>, <code>isSkippingQuestion</code>) and disabled submit buttons while requests run.</td>
+                </tr>
+                <tr>
+                    <td>Blocking browser popups permanently broke <code>window.confirm()</code> on the skip button</td>
+                    <td>#3 User Control &amp; Freedom</td>
+                    <td><code>start.html</code>/<code>js/apiFetcher.js</code></td>
+                    <td>3 - Major</td>
+                    <td>Replaced <code>window/confirm()</code>with a 2-tap inline confirmation that resets after 4 seconds</td>
+                </tr>
+                <tr>
+                    <td>Spectating another hunts leaderboard still showed Share/New hunt buttons and could wipe an active hunts cookies</td>
+                    <td>#1 Visibility of system status</td>
+                    <td><code>leaderboard.html</code>/<code>js/apifetcher.js</code></td>
+                    <td>3 - Major</td>
+                    <td>Hid the action row in Spectator mode, guarded <code>refreshGane()</code>, and added 2-tap confirmation when ending an active session</td>
+                </tr>
+                <tr>
+                    <td><code>&lt;input type="number&gt;</code> converted integers &gt; 10<sup>18</sup> to <code>1e+18</code> on scroll/arrows and long answers overflowed the red status banner</td>
+                    <td>#5 Error Prevention</td>
+                    <td><code>js/apiFetcher.js</code>/<code>css/theme.css</code></td>
+                    <td>2 - Minor</td>
+                    <td>Switched to text inputs with <code>inputmode</code>+<code>isValidNumberString()</code>loop validation and added <code>overflow-wrap: anywhere</code> to banners</td>
+                </tr>
+                <tr>
+                    <td>Long/malformed player names (repeated symbols, blank lines) stretched leaderboard rows</td>
+                    <td>#8 Aesthetic &amp; Minimalist Design</td>
+                    <td><code>js/apiFetcher.js</code>/<code>css/theme.css</code></td>
+                    <td>2 - Minor</td>
+                    <td>Added <code>sanitizePlayerName()</code>, load more (+10) pagination, and css cell containment</td>
+                </tr>
+                <tr>
+                    <td>Mobile devices lack an escape key to dismiss QR, map and history modals</td>
+                    <td>#7 Flexibility &amp; Efficiency</td>
+                    <td><code>js/themeToggle.js</code></td>
+                    <td>2 - Minor</td>
+                    <td>Added tap-outside backdrop closing alongside escape-key support</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 </main>
+<script src="js/cookies.js"></script>
+<script src="js/qrScanner.js"></script>
+<script src="js/apiFetcher.js"></script>
+<script src="js/unitTests.js"></script>
 </body>
 </html>
